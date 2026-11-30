@@ -23,7 +23,8 @@ import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from protovm import RAIZ, abdome  # noqa: E402
-from protovm.abdome import LADO, MODALIDADES, _mascara_672, _para_256, fatias_com, tensor_fatia, volume  # noqa: E402
+from protovm.abdome import (LADO, MODALIDADES, _caixa_do_corpo, _mascara_672, _para_256,  # noqa: E402
+                            fatias_com, tensor_fatia, volume)
 
 DESTINO = RAIZ / 'rascunho' / 'E12b_diag'
 PCTS = [1 / 6, 1 / 2, 5 / 6]
@@ -50,7 +51,8 @@ def medir(args):
     entrada = cfg['entrada']
     if args.modelo.startswith('vmamba'):
         exigir_kernel_cuda()
-    alp = construir_alp(args.modelo, args.estagio or 3, args.norm or 'checkpoint', LADO)
+    alp = construir_alp(args.modelo, args.estagio or 3, args.norm or 'checkpoint', LADO, pos_can=args.pos_can)
+    com_posicao = bool(args.pos_can)
     wrapper, protosam = construir_protosam(alp, cca=False)
     DESTINO.mkdir(parents=True, exist_ok=True)
     arquivo = DESTINO / f'{mod}_{args.modelo}{args.sufixo}.csv'
@@ -91,6 +93,8 @@ def medir(args):
                         for variante, z_sup in (('meio', z_meio), ('partes', z_partes[p])):
                             if z_sup not in feitos:
                                 s_img, s_mask = sups[z_sup]
+                                if com_posicao:
+                                    alp._caixas = [_caixa_do_corpo(mod, sup, z_sup), _caixa_do_corpo(mod, pid, z)]
 
                                 def entrada_alp():
                                     return ALPNetInput(support_images=[s_img], support_labels=[s_mask],
@@ -196,6 +200,7 @@ m.add_argument('--modelo', required=True)
 m.add_argument('--estagio', type=int, default=None)
 m.add_argument('--norm', default=None)
 m.add_argument('--suportes', type=int, default=3, help='quantos pacientes-suporte (os primeiros da lista)')
+m.add_argument('--pos-can', type=float, default=0.0, help='peso dos 4 canais de posição 2D canônica (0 = desligado)')
 m.add_argument('--limite', type=int, default=None, help='ensaio: para depois de N fatias')
 m.add_argument('--sufixo', default='')
 sub.add_parser('resumir')

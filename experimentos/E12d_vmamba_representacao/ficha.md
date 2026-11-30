@@ -91,7 +91,16 @@ DINOv2-L subir pelo menos 0,02 em 4 de 5 suportes, a posição 2D é mudança de
 modelos (a comparação VMamba × DINOv2 passa a ser feita com ela nos dois); se não subir, fica registrada
 como ganho do VMamba-T.
 
-Resultado do adendo: a preencher.
+Resultado do adendo (medido em 16/11/2026, commit `d555ed81ea`, `resultados/abdome.csv` linhas `A1200`–`A1209`, 5 suportes, protocolo oficial):
+
+| Modalidade | Encoder | Sem `pos_can` (ALP / SAM) | Com `pos_can 0,20` (ALP / SAM / 3D) | ΔALP (vitórias) | ΔSAM (vitórias) |
+|---|---|---|---|---|---|
+| RM (CHAOS) | `DINOv2-L` | 0,597 / 0,747 | 0,679 / 0,781 / 0,822 | +0,082 (5/5) | +0,034 (5/5) |
+| RM (CHAOS) | `VMamba-T` | 0,385 / 0,504 | 0,552 / 0,728 / 0,769 | +0,166 (5/5) | +0,224 (5/5) |
+| CT (SABS) | `DINOv2-L` | 0,455 / 0,603 | 0,506 / 0,643 / 0,657 | +0,051 (5/5) | +0,039 (5/5) |
+| CT (SABS) | `VMamba-T` | 0,239 / 0,350 | 0,330 / 0,511 / 0,499 | +0,091 (5/5) | +0,161 (5/5) |
+
+Leitura pelo critério do adendo: o `DINOv2-L` sobe `≥ +0,02` em 5/5 suportes nas duas modalidades (`+0,034` em RM e `+0,039` em CT), caracterizando `pos_can` como **mudança de pipeline** (prior geométrico via `fgmask`) — comparações justas devem aplicá-lo aos dois encoders ou a nenhum. Ainda assim, o efeito é fortemente assimétrico (**6,6× maior no `VMamba-T` em RM** e **4,1× em CT**), reduzindo o gap congelado `DINOv2-L − VMamba-T` em **78% na RM** (`0,243 → 0,053`) e **48% na CT** (`0,253 → 0,132`).
 
 ## Decisão
 

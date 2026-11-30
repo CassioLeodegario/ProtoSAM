@@ -56,20 +56,59 @@ def resumo(valores):
             'n': len(valores)}
 
 
+def _wilcoxon_exato(d):
+    """p-valor bilateral exato de Wilcoxon (sem empates) em Python puro, idêntico ao scipy."""
+    nz = [x for x in d if x != 0]
+    n = len(nz)
+    if n == 0:
+        return 1.0
+    abs_ordenado = sorted((abs(x), x > 0) for x in nz)
+    if len({v for v, _ in abs_ordenado}) < n:
+        return None
+    w_pos = sum(i + 1 for i, (_, pos) in enumerate(abs_ordenado) if pos)
+    w = min(w_pos, n * (n + 1) // 2 - w_pos)
+    dp = [1] + [0] * w
+    for r in range(1, n + 1):
+        for s in range(w, r - 1, -1):
+            dp[s] += dp[s - r]
+    return min(1.0, 2.0 * sum(dp) / (1 << n))
+
+
+def _wilcoxon_p(d):
+    """p-valor bilateral do teste dos postos sinalizados de Wilcoxon (scipy ou exato em Python puro)."""
+    if not any(x != 0 for x in d):
+        return 1.0
+    try:
+        from scipy.stats import wilcoxon
+    except ImportError:
+        return _wilcoxon_exato(d)
+    return float(wilcoxon(d, alternative='two-sided').pvalue)
+
+
 def diferenca_pareada(a, b):
-    """a e b: {suporte: valor}. Média de a - b nos suportes comuns, com IC de 95% por bootstrap."""
+    """a e b: {suporte: valor}. Média, mediana, IC 95% bootstrap e Wilcoxon bilateral de a - b nos suportes comuns."""
     comuns = sorted(set(a) & set(b))
     if not comuns:
         raise TabelaInvalida('Sem suportes em comum para a diferença pareada.')
     d = [a[s] - b[s] for s in comuns]
     rng = random.Random(SEMENTE)
     medias = sorted(statistics.fmean(rng.choices(d, k=len(d))) for _ in range(REAMOSTRAS))
-    return {'media': statistics.fmean(d), 'ic': (medias[int(0.025 * REAMOSTRAS)], medias[int(0.975 * REAMOSTRAS) - 1]),
+    return {'media': statistics.fmean(d), 'mediana': statistics.median(d),
+            'ic': (medias[int(0.025 * REAMOSTRAS)], medias[int(0.975 * REAMOSTRAS) - 1]),
+            'wilcoxon_p': _wilcoxon_p(d),
             'n': len(d), 'positivos': sum(x > 0 for x in d)}
 
 
 def _br(x, casas=3, sinal=False):
     return f'{x:+.{casas}f}'.replace('.', ',') if sinal else f'{x:.{casas}f}'.replace('.', ',')
+
+
+def _fmt_p(p):
+    if p is None:
+        return '—'
+    if p < 0.0001:
+        return f'{p:.1e}'.replace('.', ',')
+    return f'{p:.4f}'.replace('.', ',')
 
 
 def gerar(spec, linhas=None):
@@ -93,7 +132,7 @@ def gerar(spec, linhas=None):
         descricao_cca = 'CCA ligada' if str(cca) == '1' else 'CCA desligada'
     cab = ['Configuração', 'Suportes'] + [f'{m} (média ± dp)' for m in metricas]
     if ref:
-        cab += [f'Δ {m} vs. {ref} [IC 95%]' for m in metricas] + ['Suportes em que ganha']
+        cab += [f'Δ {m} vs. {ref} [IC 95%] (med; p)' for m in metricas] + ['Suportes em que ganha']
     saida = [f"# {spec['titulo']}", '',
              f"Conjunto {conjunto}, {descricao_cca}. "
              f"Gerado de resultados/registro.csv; não edite à mão.", '',
@@ -112,13 +151,15 @@ def gerar(spec, linhas=None):
                     continue
                 base = {s: float(l[m]) for s, l in dados[ref].items()}
                 d = diferenca_pareada(valores[m], base)
-                celulas.append(f"{_br(d['media'], sinal=True)} [{_br(d['ic'][0], sinal=True)}; {_br(d['ic'][1], sinal=True)}]")
+                celulas.append(f"{_br(d['media'], sinal=True)} [{_br(d['ic'][0], sinal=True)}; {_br(d['ic'][1], sinal=True)}] "
+                               f"(med {_br(d['mediana'], sinal=True)}; p={_fmt_p(d['wilcoxon_p'])})")
                 ganha = f"{d['positivos']}/{d['n']}"  # da última métrica listada
             celulas.append(ganha)
         saida.append('| ' + ' | '.join(celulas) + ' |')
     ids = sorted(l['id'] for por_suporte in dados.values() for l in por_suporte.values())
     saida += ['', f'Registros usados: {ids[0]} a {ids[-1]} ({len(ids)} linhas).' if ids else '']
     if ref:
-        saida.append(f'Diferença pareada nos suportes comuns; IC por bootstrap ({REAMOSTRAS} reamostras). '
+        saida.append(f'Diferença pareada nos suportes comuns; IC 95% por bootstrap ({REAMOSTRAS} reamostras, '
+                     f'semente {SEMENTE}); p por Wilcoxon pareado bilateral. '
                      f'"Suportes em que ganha" refere-se a {metricas[-1]}.')
     return '\n'.join(saida) + '\n'

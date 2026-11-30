@@ -1,0 +1,7 @@
+# Controle arquitetural H1 (convnext_tiny) sob a mesma receita EFT-SAM do VMamba-Tiny (Nivel 1, semente 1234).
+base: _base.yaml
+modelo: convnext_tiny
+plano: ~/cassio_pereira/ProtoSAM-repro/reproducao/eft_SAM_vs_SP256_1231_20261021T194500705194Z/plano_SAM
+estagio: 3
+norm: checkpoint
+grade: 32

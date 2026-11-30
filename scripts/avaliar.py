@@ -37,7 +37,7 @@ from protovm.util import git_commit, ler_json, nome_do_treino  # noqa: E402
 
 p = argparse.ArgumentParser()
 p.add_argument('--modelo', default=None,
-               help='vmamba_tiny|vmamba_small|vmamba_base|dinov2_s14|dinov2_b14|dinov2_l14 (sem --treino)')
+               help='vmamba_*|dinov2_*|convnext_tiny|swin_t|mambaout_tiny (sem --treino)')
 p.add_argument('--treino', default=None, help='pasta runs/<...> de um treino EFT')
 p.add_argument('--passos', type=int, nargs='*', default=[], help='checkpoints do treino a avaliar')
 p.add_argument('--pesos', default=None, help='checkpoint avulso (chave "modelo"), com --modelo')
@@ -46,9 +46,9 @@ p.add_argument('--treino-desc', nargs=3, metavar=('ESTAGIO', 'NORM', 'RESOLUCAO'
 p.add_argument('--estagio', type=int, default=None)
 p.add_argument('--norm', default=None)
 p.add_argument('--resolucao', type=int, default=None)
-p.add_argument('--grade', type=int, default=None, help='lado do mapa entregue ao ALP no VMamba (padrão 32)')
+p.add_argument('--grade', type=int, default=None, help='lado do mapa entregue ao ALP (padrão: nativo no DINOv2; 32 nos hierárquicos)')
 p.add_argument('--cca', action='store_true', help='liga a análise de componentes conexos oficial no SAM')
-p.add_argument('--conjunto', default='V', choices=['V', 'T'])
+p.add_argument('--conjunto', default='V', choices=list(protocolo.CONJUNTOS))
 p.add_argument('--final', default=None, help='item de protocolo/finais.yaml; obrigatório com --conjunto T')
 p.add_argument('--suportes', nargs='*', default=['S00'], help="ids (S00..S19) ou 'todos'")
 p.add_argument('--limite', type=int, default=None, help='só as N primeiras imagens; não entra no registro')
@@ -59,7 +59,12 @@ p.add_argument('--sem-mascaras', action='store_true', help='não salvar PNGs das
 def principal(a):
     if a.conjunto in protocolo.TRAVADOS:
         protocolo.item_final(a.final, git_commit())  # recusa antes de carregar os modelos
-    suportes = protocolo.ids_suportes() if a.suportes == ['todos'] else a.suportes
+    if a.suportes == ['todos']:
+        suportes = protocolo.ids_suportes('S')
+    elif a.suportes == ['clinicdb']:
+        suportes = protocolo.ids_suportes('C')
+    else:
+        suportes = a.suportes
 
     if a.treino:
         treino = (RAIZ / a.treino).resolve()
@@ -86,8 +91,7 @@ def principal(a):
     estagio = a.estagio or padrao[0]
     norm = a.norm or padrao[1]
     resolucao = a.resolucao or padrao[2]
-    assert a.grade is None or not modelo.startswith('dinov2'), 'No DINOv2 a grade é resolução // 14.'
-    grade = a.grade or (cfg.get('grade', 32) if a.treino else 32)
+    grade = a.grade if a.grade is not None else (cfg.get('grade') if a.treino else (None if modelo.startswith('dinov2') else 32))
     variacao = (f'_g{grade}' if a.grade else '') + ('_cca' if a.cca else '')
     datasets = Datasets()
     sam = None

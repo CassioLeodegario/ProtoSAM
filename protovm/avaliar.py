@@ -65,20 +65,38 @@ class Datasets:
         from dataloaders.PolypDataset import get_polyp_dataset
         from models.segment_anything.utils.transforms import ResizeLongestSide
         os.chdir(RAIZ)  # o dataset oficial usa caminhos relativos a ./data
-        self.treino, self.teste = get_polyp_dataset(image_size=(1024, 1024), sam_trans=ResizeLongestSide(1024))
+        self._sam_trans = ResizeLongestSide(1024)
+        self.treino, self.teste = get_polyp_dataset(image_size=(1024, 1024), sam_trans=self._sam_trans)
         self.indice_treino = {Path(p).name: i for i, p in enumerate(self.treino.images)}
         self.indice_teste = {Path(p).name: i for i, p in enumerate(self.teste.images)}
+        self._extras = {}
         k1 = self.amostra(protocolo.carregar()['suporte_k1'], 'V')
         divergencias = protocolo.diferencas_da_entrada(estatisticas_da_entrada(k1['image']))
         if divergencias:
             raise protocolo.Trava('A imagem do suporte K1 não chega ao encoder como no protocolo '
                                   '(o pré-processamento mudou?):\n  ' + '\n  '.join(divergencias))
 
+    def _carregar_extra(self, conjunto):
+        if conjunto not in self._extras:
+            from dataloaders.PolypDataset import PolypDataset
+            from dataloaders.PolypTransforms import get_polyp_transform
+            _, transform_test = get_polyp_transform()
+            img_rel, mask_rel = protocolo.pasta_conjunto(conjunto)
+            raiz = protocolo.raiz_dados()
+            ds = PolypDataset(root=str(raiz / img_rel), image_root=str(raiz / img_rel),
+                              gt_root=str(raiz / mask_rel), train=False,
+                              augmentations=transform_test, sam_trans=self._sam_trans, image_size=(1024, 1024))
+            self._extras[conjunto] = (ds, {Path(p).name: i for i, p in enumerate(ds.images)})
+        return self._extras[conjunto]
+
     def amostra(self, nome, conjunto):
-        if conjunto == 'T':
+        if conjunto == 'V':
+            a = self.treino[self.indice_treino[nome]]
+        elif conjunto == 'T':
             a = self.teste[self.indice_teste[nome]]
         else:
-            a = self.treino[self.indice_treino[nome]]
+            ds, idx = self._carregar_extra(conjunto)
+            a = ds[idx[nome]]
         assert tuple(a['image'].shape) == (3, 1024, 1024) and tuple(a['label'].shape) == (1024, 1024)
         return a
 

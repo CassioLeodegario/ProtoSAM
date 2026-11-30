@@ -652,9 +652,9 @@ def resumo():
         if d['pesos'] != 'pre_treinado':
             base = grupos.get(k[:len(leitura)] + pre, {})
         else:
-            vm = d['modelo'].startswith('vmamba')
-            ref = dict(d, entrada=MODALIDADES[d['modalidade']]['entrada'], aval_estagio='2' if vm else '',
-                       aval_norm='sem_norm' if vm else '', variante='')
+            hier = not d['modelo'].startswith('dinov2')
+            ref = dict(d, entrada=MODALIDADES[d['modalidade']]['entrada'], aval_estagio='2' if hier else '',
+                       aval_norm='sem_norm' if hier else '', variante='')
             chave = tuple(ref[c] for c in leitura) + pre
             base = grupos.get(chave, {}) if chave != k else {}
         alp = [float(l['dice_alp']) for l in g.values()]

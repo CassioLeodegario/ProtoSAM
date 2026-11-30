@@ -10,7 +10,7 @@ import os
 from protovm import RAIZ
 from protovm.util import ler_json
 
-ARQUIVO = RAIZ / 'protocolo' / 'polipos_v1.json'
+ARQUIVO = RAIZ / 'protocolo' / 'polipos_v2.json'
 
 
 @lru_cache(maxsize=1)
@@ -35,20 +35,35 @@ def pool_eft():
     return list(carregar()['pool_eft']['nomes'])
 
 
+def pasta_conjunto(conjunto):
+    """(imagens_rel, mascaras_rel) relativas a raiz_dados() para V ou qualquer conjunto de teste."""
+    p = carregar()['pastas_conjuntos'][conjunto]
+    return p['imagens'], p['mascaras']
+
+
 def nomes(conjunto):
-    """'V' (145 de validação) ou 'T' (100 do teste Kvasir)."""
+    """'V' (145) ou qualquer um dos 4 testes travados ('T', 'T_clinicdb', 'T_colondb', 'T_etis')."""
     return list(carregar()['conjuntos'][conjunto]['nomes'])
 
 
 def suporte(id_suporte='S00'):
-    """Nome da imagem de suporte. 'K1' e 'S00' são a mesma imagem."""
+    """Nome da imagem de suporte ('K1'/'S00'..'S19' do Kvasir ou 'C00'..'C19' do CVC-ClinicDB)."""
     if id_suporte == 'K1':
         id_suporte = 'S00'
-    return carregar()['suportes']['ids'][id_suporte]
+    cfg = carregar()
+    if id_suporte in cfg['suportes']['ids']:
+        return cfg['suportes']['ids'][id_suporte]
+    return cfg['suportes_clinicdb']['ids'][id_suporte]
 
 
-def ids_suportes():
-    return sorted(carregar()['suportes']['ids'])
+def ids_suportes(grupo='S'):
+    """'S' -> S00..S19 (padrão Kvasir); 'C' -> C00..C19 (CVC-ClinicDB)."""
+    cfg = carregar()
+    if grupo == 'C':
+        return sorted(cfg['suportes_clinicdb']['ids'])
+    if grupo == 'S':
+        return sorted(cfg['suportes']['ids'])
+    raise ValueError(f'Grupo de suportes desconhecido: {grupo}')
 
 
 # ---------------------------------------------------------------------------------------------
@@ -56,7 +71,8 @@ def ids_suportes():
 
 FINAIS = RAIZ / 'protocolo' / 'finais.yaml'
 REFERENCIAS = RAIZ / 'protocolo' / 'referencias_v1.json'
-TRAVADOS = ('T',)  # conjuntos que só rodam para uma configuração final já commitada
+TRAVADOS = ('T', 'T_clinicdb', 'T_colondb', 'T_etis')  # conjuntos travados até finais.yaml
+CONJUNTOS = ('V', *TRAVADOS)
 CAMPOS_FINAL = ('modelo', 'estagio', 'norm', 'resolucao', 'grade', 'cca', 'pesos_sha256')
 
 

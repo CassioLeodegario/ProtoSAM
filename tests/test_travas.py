@@ -74,7 +74,7 @@ def test_registro_tem_o_cabecalho_e_os_valores_esperados():
     linhas = registro.ler()
     assert [l['id'] for l in linhas] == [f'R{i:04d}' for i in range(1, len(linhas) + 1)], 'ids fora de ordem'
     for l in linhas:
-        assert l['estado'] in registro.ESTADOS and l['cca'] in ('0', '1') and l['conjunto'] in ('V', 'T'), l['id']
+        assert l['estado'] in registro.ESTADOS and l['cca'] in ('0', '1') and l['conjunto'] in protocolo.CONJUNTOS, l['id']
 
 
 def test_git_responde_neste_repositorio():
@@ -115,6 +115,26 @@ def test_referencias_sao_coerentes_com_o_protocolo():
         assert len(caso['alp']) == len(caso['sam']) == len(avaliacoes['imagens']), caso['nome']
         assert bool(caso['checkpoint']) == bool(caso['checkpoint_sha256']), caso['nome']
 
+
+
+def test_polipos_v2_preserva_v1_e_trava_4_conjuntos():
+    import json
+    v1 = json.loads((RAIZ / 'protocolo' / 'polipos_v1.json').read_text(encoding='utf-8'))
+    v2 = protocolo.carregar()
+    assert v2['versao'] == 2
+    assert v2['conjuntos']['V']['nomes'] == v1['conjuntos']['V']['nomes']
+    assert v2['conjuntos']['T']['nomes'] == v1['conjuntos']['T']['nomes']
+    assert v2['pool_eft']['nomes'] == v1['pool_eft']['nomes']
+    assert v2['suportes']['ids'] == v1['suportes']['ids']
+    assert protocolo.TRAVADOS == ('T', 'T_clinicdb', 'T_colondb', 'T_etis')
+    tamanhos = {c: len(protocolo.nomes(c)) for c in protocolo.TRAVADOS}
+    assert tamanhos == {'T': 100, 'T_clinicdb': 62, 'T_colondb': 380, 'T_etis': 196}, tamanhos
+    assert sum(tamanhos.values()) == 738
+    c_ids = protocolo.ids_suportes('C')
+    assert len(c_ids) == 20 and c_ids[0] == 'C00' and c_ids[-1] == 'C19'
+    c_nomes = {protocolo.suporte(cid) for cid in c_ids}
+    assert c_nomes.isdisjoint(set(protocolo.nomes('V')))
+    assert c_nomes.isdisjoint({protocolo.suporte(sid) for sid in protocolo.ids_suportes('S')})
 
 if __name__ == '__main__':
     for nome, funcao in list(globals().items()):

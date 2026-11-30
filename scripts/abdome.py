@@ -83,10 +83,10 @@ else:
     sam = None
     for caminho, passo in alvos:
         extras = {'pos_can': args.pos_can} if args.pos_can else {}
+        if args.grade is not None:
+            extras['grade'] = args.grade
         if modelo.startswith('vmamba'):
-            extras = {'pos_can': args.pos_can, 'peso_e1': args.peso_e1}
-            if args.grade:
-                extras['grade'] = args.grade
+            extras['peso_e1'] = args.peso_e1
         alp = construir_alp(modelo, estagio, norm, args.resolucao, pesos=caminho, **extras)
         if sam is None:
             sam = construir_protosam(alp, cca=args.cca)

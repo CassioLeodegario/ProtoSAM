@@ -48,7 +48,8 @@ def test_filtro_ambiguo_e_recusado():
 
 def test_diferenca_pareada_usa_so_suportes_comuns():
     d = tabelas.diferenca_pareada({'S00': 0.6, 'S01': 0.7, 'S02': 0.9}, {'S00': 0.5, 'S01': 0.4})
-    assert d['n'] == 2 and abs(d['media'] - 0.2) < 1e-9 and d['positivos'] == 2
+    assert d['n'] == 2 and abs(d['media'] - 0.2) < 1e-9 and abs(d['mediana'] - 0.2) < 1e-9 and d['positivos'] == 2
+    assert d['wilcoxon_p'] is None or abs(d['wilcoxon_p'] - 0.5) < 1e-9
     assert d['ic'][0] <= d['media'] <= d['ic'][1] and 0.1 - 1e-9 <= d['ic'][0] and d['ic'][1] <= 0.3 + 1e-9
     assert d == tabelas.diferenca_pareada({'S00': 0.6, 'S01': 0.7}, {'S00': 0.5, 'S01': 0.4})  # semente fixa
 
@@ -58,7 +59,7 @@ def test_tabela_em_markdown():
             'linhas': [{'nome': 'A', 'filtro': {'modelo': 'a'}}, {'nome': 'B', 'filtro': {'modelo': 'b'}}]}
     texto = tabelas.gerar(spec, LINHAS)
     assert '| A | 2 | 0,450 ± 0,071 | — | — |' in texto, texto
-    assert '| B | 3 | 0,733 ± 0,153 | +0,200 [' in texto and '| 2/2 |' in texto, texto
+    assert '| B | 3 | 0,733 ± 0,153 | +0,200 [' in texto and '(med +0,200; p=' in texto and '| 2/2 |' in texto, texto
     assert 'referência' in recusa(tabelas.gerar, dict(spec, referencia='Z'), LINHAS)
     # Uma linha pode fixar a própria CCA: a mesma configuração com a opção desligada e ligada.
     par = {'titulo': 't', 'referencia': 'sem', 'metricas': ['dice_sam'],

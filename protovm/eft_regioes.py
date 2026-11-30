@@ -15,6 +15,7 @@ checkpoint_NNNN.pt (marcos) e checkpoint_latest.pt (reexecutar com --run continu
 from pathlib import Path
 import json
 import os
+import random
 import shutil
 import time
 
@@ -65,12 +66,30 @@ def episodio(registro, tipo, pasta_plano):
             imagem(np.fliplr(rgb)), torch.from_numpy(np.fliplr(mask).copy())[None].to('cuda', dtype=torch.long))
 
 
+def ordenar_plano(plano, semente, embaralhar=False):
+    """Ordem dos episódios de treino. Com embaralhar=True, permuta deterministicamente por ciclo."""
+    if not embaralhar:
+        return list(plano)
+    rng = random.Random(semente)
+    meio = len(plano) // 2
+    if len(plano) % 2 == 0 and meio > 0 and plano[:meio] == plano[meio:]:
+        ciclo1 = list(plano[:meio])
+        ciclo2 = list(plano[:meio])
+        rng.shuffle(ciclo1)
+        rng.shuffle(ciclo2)
+        return ciclo1 + ciclo2
+    copia = list(plano)
+    rng.shuffle(copia)
+    return copia
+
+
 def treinar(cfg, pasta=None, max_passos=None):
     """cfg: dict do YAML (ver configs/eft_regioes). max_passos interrompe antes do fim (ensaio)."""
     fixar_numerica()
     pasta_plano = Path(cfg['plano']).expanduser()
     tipo = ler_json(pasta_plano / 'config.json')['tipo_pseudolabel']
-    plano = ler_json(pasta_plano / 'planos.json')['treino']
+    embaralhar = bool(cfg.get('embaralhar_plano', False))
+    plano = ordenar_plano(ler_json(pasta_plano / 'planos.json')['treino'], cfg['semente'], embaralhar=embaralhar)
     total = cfg['passos']
     assert len(plano) >= total, (len(plano), total)
     marcos = set(cfg['checkpoints']) | {0}
@@ -89,7 +108,12 @@ def treinar(cfg, pasta=None, max_passos=None):
         assert {k: salvo.get(k) for k in registro_cfg} == registro_cfg, 'A configuração mudou; retomada recusada.'
     else:
         gravar_json(arquivo_cfg, dict(registro_cfg, git=git_commit(), ambiente=ambiente()))
-        shutil.copy2(pasta_plano / 'planos.json', pasta / 'planos.json')
+        if embaralhar:
+            gravar_json(pasta / 'planos.json', {'treino': plano, 'embaralhar_plano': True,
+                                                'semente': cfg['semente'],
+                                                'origem_sha256': registro_cfg['plano_sha256']})
+        else:
+            shutil.copy2(pasta_plano / 'planos.json', pasta / 'planos.json')
     print('TREINO:', pasta, flush=True)
 
     alp = construir_alp(cfg['modelo'], cfg.get('estagio') or 3, cfg.get('norm') or 'checkpoint', LADO,

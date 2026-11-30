@@ -1,0 +1,6 @@
+# Semente extra 3037 do VMamba-Tiny EFT-SAM (protocolo congelado: 4000 passos, ordem embaralhada).
+base: vmamba_tiny_sam.yaml
+passos: 4000
+semente: 3037
+embaralhar_plano: true
+checkpoints: [1000, 2000, 4000]

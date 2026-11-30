@@ -103,3 +103,22 @@ nos 1.024 tokens do estágio 2; código oficial intacto). Saída bruta salva na 
   1. **Decaimento de estado sob extrapolação de resolução (`224 → 672 px`):** corrobora a previsão teórica de *DeciMamba*/*LongMamba* — ao triplicar o lado da imagem (9× mais tokens), o decaimento exponencial $\exp(\Delta_t A)$ encolhe o campo receptivo efetivo do `VMamba-T` congelado; reduzir $\Delta_t$ restaura contexto global sem alterar pesos nem eliminar a confusão contralateral (`outro_rim` permanece `9,5–10,5%`, mecanismo ortogonal ao `pos_can`).
   2. **Causalidade do operador `SS2D` (3% dos FLOPs):** variar apenas $\Delta_t$ dentro do scan seletivo produz uma faixa dinâmica de **`26,7 p.p.`** em RM `P05` (`0,385 → 0,652`) e `+5,2 p.p.` em pólipos `S00`, demonstrando empiricamente que a recorrência seletiva não é inerte na representação entregue ao `ALP`.
 - **Decisão pendente (sem expandir escopo automaticamente):** o protocolo principal congelado (`dt_scale = 1`) permanece inalterado; decidir com o Cássio/Prof. Alexei se `dt_scale` fica como achado diagnóstico de destaque na Discussão + Trabalho Futuro ou se merece uma verificação rápida multi-suporte sem treino (5 suportes RM/CT e/ou 20 suportes `V`).
+
+### 3.1 Checagem multi-suporte sem treino (`30/11/2026`, protocolo congelado `dt_scale = 1` inalterado)
+
+Para evitar a armadilha de suporte único (`S00` e `RM P05`), executamos a checagem multi-suporte sem treino
+(`VMamba-T` congelado, estágio 2 `sem_norm`, `672 px`, `grade=32`, `CCA=1`, sem `pos_can`; saída em
+`rascunho/sonda3_dt_scale_multisup/resumo_multisup.json`):
+
+| Domínio / Escala | Suportes (`n`) | `ALP` (base → `dt`) | `Δ ALP` [IC 95%] (`ganha`, `p`) | `SAM` (base → `dt`) | `Δ SAM` [IC 95%] (`ganha`, `p`) | `outro_sam` / `err0` / `pred/gt` |
+|---|---|---|---|---|---|---|
+| **Pólipos `V` — `dt = 1/2`** | `20` (`S00–S19`) | `0,447 → 0,429` | **`−0,018`** `[−0,032; −0,005]` (`6/20`, `p=0,033`) | `0,536 → 0,502` | **`−0,034`** `[−0,063; −0,005]` (`6/20`, `p=0,036`) | — |
+| **RM CHAOS — `dt = 1/2`** | `5` (`P05–P09`) | `0,385 → 0,427` | **`+0,042`** `[+0,034; +0,049]` (`5/5`, `p=0,0625`) | `0,504 → 0,577` | **`+0,073`** `[+0,037; +0,109]` (`5/5`, `p=0,0625`) | `12,3%` / `27,9%` / `1,50` (`3D: 0,612`) |
+| **RM CHAOS — `dt = 1/3`** | `5` (`P05–P09`) | `0,385 → 0,426` | **`+0,041`** `[+0,023; +0,060]` (`5/5`, `p=0,0625`) | `0,504 → 0,608` | **`+0,104`** `[+0,051; +0,165]` (`5/5`, `p=0,0625`) | `11,5%` / `25,0%` / `1,56` (`3D: 0,639`) |
+| **CT SABS — `dt = 1/2`** | `5` (`P07–P11`) | `0,239 → 0,230` | `−0,008` `[−0,033; +0,013]` (`3/5`, `p=0,81`) | `0,350 → 0,372` | `+0,023` `[−0,028; +0,080]` (`3/5`, `p=0,63`) | `4,1%` / `22,6%` / **`5,31`** (`3D: 0,336`) |
+| **CT SABS — `dt = 1/3`** | `5` (`P07–P11`) | `0,239 → 0,204` | **`−0,035`** `[−0,058; −0,016]` (`0/5`, `p=0,0625`) | `0,350 → 0,342` | `−0,008` `[−0,060; +0,044]` (`2/5`, `p=0,81`) | `3,7%` / `19,0%` / **`6,67`** (`3D: 0,290`) |
+
+- **Veredito multi-suporte (lição metodológica + mecanismo dependente do domínio):**
+  1. **Em pólipos (`20 suportes`):** o `+0,052` observado em `S00` era um **falso positivo de suporte único** — nos 20 suportes, `dt_scale = 1/2` **piora** tanto `ALP` (`−0,018`, `6/20`, `p = 0,033`) quanto `SAM` (`−0,034`, `6/20`, `p = 0,036`), reforçando a necessidade de avaliação multi-suporte e mantendo `dt_scale = 1` no protocolo principal.
+  2. **Em RM CHAOS (`5/5`):** o ganho sem treino se confirma integralmente nos 5 suportes — `dt_scale = 1/3` (`224/672`) eleva `SAM` em **`+0,104`** (`0,504 → 0,608`, `5/5`, `3D = 0,639`), preservando `outro_sam = 11,5%` (mecanismo de campo receptivo ortogonal ao `pos_can`).
+  3. **Em CT SABS (`5 suportes`):** expandir o campo receptivo via redução de `Δ_t` agrava a super-segmentação em baixo contraste (`pred/gt` sobe para `5,31` em `dt=1/2` e `6,67` em `dt=1/3`, derrubando `ALP` em `0/5` para `dt=1/3`), corroborando que em CT o gargalo dominante é a separabilidade de aparência entre tecidos moles.

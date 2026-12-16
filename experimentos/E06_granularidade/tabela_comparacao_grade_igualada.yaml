@@ -1,0 +1,14 @@
+titulo: "Exp. 6 — Comparação sob Grade do ALP igualada em 32x32 (672 px, CCA=1, 20 suportes)"
+conjunto: V
+cca: 1
+metricas: [dice_alp, dice_sam]
+referencia: "DINOv2-L congelado (grade 32x32)"
+linhas:
+  - nome: "DINOv2-L congelado (grade 32x32)"
+    filtro: {modelo: dinov2_l14, pesos: pre_treinado, aval_resolucao: 672, grade: 32}
+  - nome: "DINOv2-S congelado (grade 32x32)"
+    filtro: {modelo: dinov2_s14, pesos: pre_treinado, aval_resolucao: 672, grade: 32}
+  - nome: "VMamba-T congelado (grade 32x32)"
+    filtro: {modelo: vmamba_tiny, pesos: pre_treinado, aval_estagio: 2, aval_norm: sem_norm, aval_resolucao: 672, grade: 32}
+  - nome: "VMamba-T EFT-SAM s1234 (grade 32x32)"
+    filtro: {modelo: vmamba_tiny, pesos: "eft:eft_SAM_vs_SP256_1231_20261021T194500705194Z/treino_SAM", passo: 4000, aval_estagio: 2, aval_norm: sem_norm, aval_resolucao: 672, grade: 32}

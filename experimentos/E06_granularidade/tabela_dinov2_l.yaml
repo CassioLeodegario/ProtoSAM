@@ -1,0 +1,10 @@
+titulo: "Exp. 6 — DINOv2-L congelado: grade nativa 48x48 vs. Grade do ALP 32x32 (20 suportes, validação)"
+conjunto: V
+cca: 1
+metricas: [dice_alp, dice_sam]
+referencia: "DINOv2-L nativo (672 px, grade 48x48)"
+linhas:
+  - nome: "DINOv2-L nativo (672 px, grade 48x48)"
+    filtro: {modelo: dinov2_l14, pesos: pre_treinado, aval_resolucao: 672, grade: 48}
+  - nome: "DINOv2-L reamostrado (672 px, grade 32x32)"
+    filtro: {modelo: dinov2_l14, pesos: pre_treinado, aval_resolucao: 672, grade: 32}

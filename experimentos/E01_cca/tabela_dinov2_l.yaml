@@ -6,7 +6,7 @@ referencia: CCA desligada
 linhas:
   - nome: CCA desligada
     cca: 0
-    filtro: {modelo: dinov2_l14, pesos: pre_treinado, aval_resolucao: 672}
+    filtro: {modelo: dinov2_l14, pesos: pre_treinado, aval_resolucao: 672, grade: 48}
   - nome: CCA ligada
     cca: 1
-    filtro: {modelo: dinov2_l14, pesos: pre_treinado, aval_resolucao: 672}
+    filtro: {modelo: dinov2_l14, pesos: pre_treinado, aval_resolucao: 672, grade: 48}

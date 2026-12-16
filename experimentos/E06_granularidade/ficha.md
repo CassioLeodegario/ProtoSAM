@@ -27,3 +27,14 @@ Tabela a ser gerada por `python scripts/gerar_tabelas.py experimentos/E06_granul
 ## Decisão
 
 A preencher após a execução.
+
+## Adendo de 16/12/2026 (antes de rodar — revisão `F5`)
+
+- **Identificação exata do checkpoint do `VMamba-Tiny` adaptado nos comandos 3 e 4 (`F5`):**
+  - Arquivo: `../ProtoSAM-repro/reproducao/eft_SAM_vs_SP256_1231_20261021T194500705194Z/treino_SAM/checkpoint_4000.pt`
+  - **`SHA-256` esperado:** `11bca98aad7f3b15c8b2d7f64fd8d1e563b7e7ff506c377ef210ba399485eb8a` (`passo = 4000`, semente `1234`, o mesmo verificado em `protocolo/referencias_v1.json` caso `R0086`).
+- **Séries exatas de referência já registradas em `resultados/registro.csv` (`V`, `CCA=1`, `20` suportes `S00`–`S19`, `estado=novo`) usadas nas diferenças pareadas:**
+  - Comando 1 (`dinov2_l14 --grade 32`) vs. **`R0146`–`R0165`** (`dinov2_l14`, `pre_treinado`, `672 px`, `grade=48`, `CCA=1`);
+  - Comando 2 (`dinov2_s14 --grade 32`) vs. **`R0446`–`R0465`** (`dinov2_s14`, `pre_treinado`, `672 px`, `grade=48`, `CCA=1`);
+  - Comandos 3 (`--grade 42`, `672 px`) e 4 (`--resolucao 768 --grade 48`) vs. **`R0186`–`R0205`** (`vmamba_tiny`, `eft:eft_SAM_vs_SP256_1231_20261021T194500705194Z/treino_SAM`, `passo=4000`, `estagio=2`, `sem_norm`, `672 px`, `grade=32`, `CCA=1`, mesmo checkpoint `SHA-256 = 11bca98aad7f3b15c8b2d7f64fd8d1e563b7e7ff506c377ef210ba399485eb8a`).
+

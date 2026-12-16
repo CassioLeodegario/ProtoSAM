@@ -27,3 +27,14 @@ Tabela a ser gerada por `python scripts/gerar_tabelas.py experimentos/E08_mambao
 ## Decisão
 
 A preencher após a execução.
+
+## Adendo de 16/12/2026 (antes de rodar — revisões `F4`, `F6` e `F7`)
+
+- **Simetria na leitura do modelo congelado (`F4` — opção (a)):**
+  - Não há triagem de leitura no modelo congelado: `mambaout_tiny` congelado é avaliado exclusivamente na **leitura fixa `estágio 2`, `sem_norm`, `672 px`, `grade=32`, `CCA=1`** nos `20` suportes `S00`–`S19` em `V` e nos `5` suportes da validação abdominal (`RM`/`CT`). A triagem em `S00` aplica-se apenas ao modelo adaptado (`EFT-SAM`).
+  - **Atualização do máximo de execuções:** no pacote Nível 1, `1` treino `EFT-SAM` (`10k` passos), `20` triagens adaptadas em `S00` (`0` congeladas), `20` avaliações congeladas + até `40` adaptadas nos 20 suportes em `V` (até `60` avaliações de 20 suportes) e `2` a `4` avaliações abdominais (`10` a `20` linhas em `abdome.csv`). No teto absoluto: até `5` treinos, `60` triagens `S00`, `100` avaliações de 20 suportes em `V` e `4` avaliações abdominais.
+- **Redação da leitura diagnóstica (`F6`):**
+  - Na regra de decisão acima, caso a regra tripla **não** seja satisfeita, reporta-se que o `MambaOut-Tiny` não difere materialmente do `VMamba-Tiny` em pólipos, e a evidência causal sobre o operador `SS2D` fica com a ablação de `Δ_t` (Seção 4 de `protocolo/hipoteses_v1.md`).
+- **Presença de `S00` nos 20 suportes (`F7`):**
+  - Mesma nota de *Ameaças à Validade* do `Exp. 7` sobre `S00` compor `1/20` da média `S00`–`S19` na semente `1234`.
+

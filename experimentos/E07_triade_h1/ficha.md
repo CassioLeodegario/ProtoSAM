@@ -29,3 +29,13 @@ Tabela a ser gerada por `python scripts/gerar_tabelas.py experimentos/E07_triade
 ## Decisão
 
 A preencher após a execução.
+
+## Adendo de 16/12/2026 (antes de rodar — revisões `F4` e `F7`)
+
+- **Simetria na leitura dos modelos congelados (`F4` — adotada a opção (a), fiel a `protocolo/hipoteses_v1.md` §3.H1):**
+  - Nos **modelos congelados** (em pólipos `V` e na validação abdominal `RM`/`CT`), **não há triagem de leitura em `S00`**: `convnext_tiny` e `swin_t` congelados são avaliados exclusivamente na **leitura fixa `estágio 2`, `sem_norm`, `672 px`, `grade=32`, `CCA=1`** nos `20` suportes `S00`–`S19` em `V` (e nos `5` suportes na validação abdominal), simetricamente ao `vmamba_tiny` congelado (`R0486`–`R0505`).
+  - A triagem em `S00` na grade `{1000, 2000, 4000, 7000, 10000} × {estágio 2 (sem_norm, ln_unitaria), estágio 3 (checkpoint, ln_unitaria)}` por `Dice ALP` aplica-se **exclusivamente aos modelos adaptados (`EFT-SAM`)**.
+  - **Atualização do máximo de execuções:** no pacote Nível 1, são `2` treinos `EFT-SAM` (`10k` passos), `40` triagens adaptadas em `S00` (`0` triagens congeladas), `40` avaliações congeladas nos 20 suportes em `V` (`2` modelos × `20`) + até `80` avaliações adaptadas nos 20 suportes em `V` (`2` modelos × até `2` leituras × `20`, totalizando até `120` avaliações de 20 suportes em `V`) e `4` a `8` avaliações abdominais (`20` a `40` linhas em `abdome.csv`). No teto absoluto (com gatilhos Nível 2 e +2 sementes): até `10` treinos, `120` triagens `S00`, `200` avaliações de 20 suportes em `V` e `8` avaliações abdominais.
+- **Presença de `S00` nos 20 suportes (`F7` — registro para Ameaças à Validade):**
+  - Como `S00` é usado na triagem do adaptado e integra os `20` suportes (`S00`–`S19`) na semente `1234`, há um pequeno viés otimista (`1/20` da amostra), idêntico ao da semente `1234` do `VMamba-Tiny` (`R0186`–`R0205`), a ser registrado explicitamente em *Ameaças à Validade* (além da confirmação cega em `T` `Kvasir`).
+

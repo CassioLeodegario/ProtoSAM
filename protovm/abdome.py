@@ -493,6 +493,8 @@ def variante_de(descricao):
         partes.append(f"g{descricao['grade']}")
     if descricao.get('pos_can'):
         partes.append(f"pos{descricao['pos_can']:g}")
+    if descricao.get('dt_scale', 1.0) != 1.0:
+        partes.append(f"dt{descricao['dt_scale']:.3g}")
     if descricao.get('peso_e1') is not None:
         partes.append(f"w{descricao['peso_e1']:g}")
     return '+'.join(partes)

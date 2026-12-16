@@ -20,7 +20,11 @@ Resolução, estágio, normalização, grade e truncamento são parâmetros:
     estagio=12 estágios 1 e 2 juntos no VMamba (Exp. 12d)
     pos_can    > 0 concatena 4 canais de posição pos_can * [cos(pi x), sin(pi x), cos(pi y), sin(pi y)] aos
                tokens normalizados (L2); x e y em [-1, 1] relativos à caixa em alp._caixas. O padrão 0 não muda nada.
+    dt_scale   fator multiplicativo em tempo de inferência sobre o passo de discretização pós-softplus do SS2D:
+               Δ' = dt_scale · softplus(dt + dt_bias). Padrão 1.0 mantém o caminho original intocado.
 """
+import contextlib
+import math
 from pathlib import Path
 
 import torch
@@ -182,6 +186,57 @@ def _features_multi(encoder, imagens, peso_e1):
     return torch.cat([(1 - peso_e1) ** 0.5 * f2, peso_e1 ** 0.5 * _ln_l2(f1, eps)], dim=1)
 
 
+def parse_dt_scale(valor):
+    """Converte número ou razão textual ('1/2', '1/3') em float positivo finito."""
+    if isinstance(valor, (int, float)):
+        v = float(valor)
+    else:
+        s = str(valor).strip()
+        if '/' in s:
+            num, den = s.split('/', 1)
+            v = float(num) / float(den)
+        else:
+            v = float(s)
+    assert math.isfinite(v) and v > 0, f'dt_scale inválido: {valor!r}'
+    return v
+
+
+@contextlib.contextmanager
+def _escala_dt_vmamba(dt_scale=1.0, forcar=False):
+    """Reescala o passo de discretização pós-softplus dentro do operador SS2D (models.vmamba):
+        Δ' = dt_scale · softplus(dt + dt_bias)
+    repassando delta=Δ', delta_bias=None e delta_softplus=False para selective_scan_fn.
+
+    Escalar a entrada antes do softplus seria outra intervenção matemática e NÃO é feito aqui.
+    - Com dt_scale == 1.0 e forcar=False (padrão): não intercepta selective_scan_fn (caminho padrão intocado).
+    - Com dt_scale == 1.0 e forcar=True: força a passagem pelo wrapper com multiplicador 1.0 (auditoria numérica).
+    Preenche e devolve {'ativo': bool, 'chamadas': int, 'batches': list[int]}.
+    """
+    info = {'ativo': bool(dt_scale != 1.0 or forcar), 'chamadas': 0, 'batches': []}
+    if not info['ativo']:
+        yield info
+        return
+    import models.vmamba as vm
+    original = vm.selective_scan_fn
+
+    def escalado(u, delta, A, B, C, D=None, delta_bias=None, delta_softplus=True, oflex=True, backend=None):
+        info['chamadas'] += 1
+        info['batches'].append(int(u.shape[0]))
+        d = delta.float()
+        if delta_bias is not None:
+            d = d + delta_bias.float().view(1, -1, 1)
+        if delta_softplus:
+            d = F.softplus(d)
+        d = (d * float(dt_scale)).to(delta.dtype).contiguous()
+        return original(u, d, A, B, C, D, None, False, oflex, backend)
+
+    vm.selective_scan_fn = escalado
+    try:
+        yield info
+    finally:
+        vm.selective_scan_fn = original
+
+
 def _canais_de_posicao(caixas, grade, peso, device):
     """(B, 4, grade, grade): peso * [cos(pi x), sin(pi x), cos(pi y), sin(pi y)], x e y relativos à caixa."""
     centros = (torch.arange(grade, device=device, dtype=torch.float32) + 0.5) / grade
@@ -196,21 +251,25 @@ def _canais_de_posicao(caixas, grade, peso, device):
 
 def construir_alp(modelo='vmamba_tiny', estagio=3, norm='checkpoint', resolucao=672,
                   grade=None, proto_grid=8, treino=False, pesos=None, semente=1234,
-                  pos_can=0.0, peso_e1=None, truncar=False):
+                  pos_can=0.0, peso_e1=None, truncar=False, dt_scale=1.0, forcar_dt_scale=False):
     """Retorna o FewShotSeg na GPU.
 
     pesos: caminho de um checkpoint EFT (chave 'modelo'); None usa o pré-treinado.
     treino: True liga alinhamento e modo train; False congela tudo em eval.
     truncar: True remove fisicamente camadas após o estágio 2 antes de ir para a GPU (só eval, estagio=2).
+    dt_scale: fator pós-softplus Δ' = dt_scale · softplus(dt + dt_bias) no SS2D do VMamba (só eval; padrão 1.0).
+    forcar_dt_scale: True força o wrapper mesmo com dt_scale == 1.0 (só para teste de identidade numérica).
     """
     from models.grid_proto_fewshot import FewShotSeg, MultiProtoAsConv
     assert torch.cuda.is_available(), 'CUDA indisponível.'
+    dt_scale = parse_dt_scale(dt_scale)
     semear(semente)
 
     if modelo.startswith('dinov2'):
         assert modelo in DINOV2, f'Modelo desconhecido: {modelo}'
         assert peso_e1 is None, 'peso_e1 só existe para o VMamba.'
         assert not truncar, 'truncar só existe para encoders hierárquicos.'
+        assert dt_scale == 1.0 and not forcar_dt_scale, 'dt_scale só existe para o VMamba.'
         return _construir_dinov2(modelo, resolucao, grade=grade, treino=treino, pesos=pesos, pos_can=pos_can)
 
     grade = 32 if grade is None else grade
@@ -220,6 +279,8 @@ def construir_alp(modelo='vmamba_tiny', estagio=3, norm='checkpoint', resolucao=
     assert norm in NORMS
     assert not (norm == 'checkpoint' and estagio != 3), "norm 'checkpoint' só existe no estágio 3"
     assert not (truncar and (treino or estagio != 2)), 'truncar=True exige treino=False e estagio=2.'
+    assert eh_vmamba or (dt_scale == 1.0 and not forcar_dt_scale), 'dt_scale só existe para o VMamba.'
+    assert not ((dt_scale != 1.0 or forcar_dt_scale) and treino), 'dt_scale é intervenção exclusiva de inferência (treino=False).'
 
     if eh_vmamba:
         variante = modelo.removeprefix('vmamba_')
@@ -260,8 +321,12 @@ def construir_alp(modelo='vmamba_tiny', estagio=3, norm='checkpoint', resolucao=
             imagens = F.interpolate(imgs_concat, size=(resolucao, resolucao),
                                     mode='bilinear', align_corners=False)
             if eh_vmamba:
-                fts = _features_multi(self.encoder, imagens, peso_e1) if multi else _features_vmamba(
-                    self.encoder, imagens, estagio, norm)
+                with _escala_dt_vmamba(dt_scale, forcar=forcar_dt_scale) as info_dt:
+                    fts = _features_multi(self.encoder, imagens, peso_e1) if multi else _features_vmamba(
+                        self.encoder, imagens, estagio, norm)
+                self._dt_chamadas_ultimo = info_dt['chamadas']
+                self._dt_batches_ultimo = info_dt['batches']
+                self._dt_chamadas_total = getattr(self, '_dt_chamadas_total', 0) + info_dt['chamadas']
             else:
                 fts = _features_hierarquico(modelo, self.encoder, imagens, estagio, norm)
             assert tuple(fts.shape[1:]) == (canais_enc, lado, lado), fts.shape
@@ -285,6 +350,8 @@ def construir_alp(modelo='vmamba_tiny', estagio=3, norm='checkpoint', resolucao=
         alp.descricao['peso_e1'] = peso_e1
     if truncar:
         alp.descricao['truncado'] = True
+    if dt_scale != 1.0:
+        alp.descricao['dt_scale'] = dt_scale
 
     if pesos is not None:
         salvo = torch.load(pesos, map_location='cpu', weights_only=True)

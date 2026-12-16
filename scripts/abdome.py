@@ -37,6 +37,8 @@ a.add_argument('--entrada', choices=abdome.ENTRADAS, default=None)
 a.add_argument('--resolucao', type=int, default=abdome.LADO, help='lado da fatia no encoder (padrão 672)')
 a.add_argument('--grade', type=int, default=None, help='grade de features do VMamba entregue ao ALP (padrão 32)')
 a.add_argument('--pos-can', type=float, default=0.0, help='peso dos 4 canais de posição relativos ao corpo')
+a.add_argument('--dt-scale', default='1.0',
+               help="fator pós-softplus Δ' = dt_scale * softplus(dt + dt_bias) no SS2D do VMamba (ex.: 1/2, 1/3)")
 a.add_argument('--peso-e1', type=float, default=None, help='peso do estágio 1 com --estagio 12')
 a.add_argument('--cca', action='store_true')
 a.add_argument('--mascara', choices=abdome.MASCARAS, default='indice0')
@@ -59,7 +61,7 @@ elif args.comando == 'resumo':
     print('\n'.join(abdome.resumo()))
 else:
     from protovm.avaliar import construir_protosam, exigir_kernel_cuda
-    from protovm.encoder import construir_alp
+    from protovm.encoder import construir_alp, parse_dt_scale
     from protovm.util import ler_json
     if args.treino:
         treino = (RAIZ / args.treino).resolve()
@@ -82,7 +84,10 @@ else:
     args.cca = args.cca or args.protocolo == 'oficial'
     sam = None
     for caminho, passo in alvos:
+        dt_scale = parse_dt_scale(args.dt_scale)
         extras = {'pos_can': args.pos_can} if args.pos_can else {}
+        if dt_scale != 1.0:
+            extras['dt_scale'] = dt_scale
         if args.grade is not None:
             extras['grade'] = args.grade
         if modelo.startswith('vmamba'):

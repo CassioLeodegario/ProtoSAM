@@ -32,7 +32,7 @@ import torch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from protovm import RAIZ, protocolo  # noqa: E402
 from protovm.avaliar import Datasets, avaliar, construir_protosam  # noqa: E402
-from protovm.encoder import construir_alp  # noqa: E402
+from protovm.encoder import construir_alp, parse_dt_scale  # noqa: E402
 from protovm.util import git_commit, ler_json, nome_do_treino  # noqa: E402
 
 p = argparse.ArgumentParser()
@@ -47,6 +47,8 @@ p.add_argument('--estagio', type=int, default=None)
 p.add_argument('--norm', default=None)
 p.add_argument('--resolucao', type=int, default=None)
 p.add_argument('--grade', type=int, default=None, help='lado do mapa entregue ao ALP (padrão: nativo no DINOv2; 32 nos hierárquicos)')
+p.add_argument('--dt-scale', type=parse_dt_scale, default=1.0,
+               help="fator pós-softplus Δ' = dt_scale * softplus(dt + dt_bias) no SS2D do VMamba (padrão 1.0)")
 p.add_argument('--cca', action='store_true', help='liga a análise de componentes conexos oficial no SAM')
 p.add_argument('--conjunto', default='V', choices=list(protocolo.CONJUNTOS))
 p.add_argument('--final', default=None, help='item de protocolo/finais.yaml; obrigatório com --conjunto T')
@@ -54,6 +56,7 @@ p.add_argument('--suportes', nargs='*', default=['S00'], help="ids (S00..S19) ou
 p.add_argument('--limite', type=int, default=None, help='só as N primeiras imagens; não entra no registro')
 p.add_argument('--obs', default='')
 p.add_argument('--sem-mascaras', action='store_true', help='não salvar PNGs das máscaras')
+p.add_argument('--sem-registro', action='store_true', help='ensaio: não grava em resultados/registro.csv')
 
 
 def principal(a):
@@ -92,11 +95,13 @@ def principal(a):
     norm = a.norm or padrao[1]
     resolucao = a.resolucao or padrao[2]
     grade = a.grade if a.grade is not None else (cfg.get('grade') if a.treino else (None if modelo.startswith('dinov2') else 32))
-    variacao = (f'_g{grade}' if a.grade else '') + ('_cca' if a.cca else '')
+    variacao = ((f'_g{grade}' if a.grade else '')
+                + (f'_dt{a.dt_scale:.4g}' if a.dt_scale != 1.0 else '')
+                + ('_cca' if a.cca else ''))
     datasets = Datasets()
     sam = None
     for caminho, passo in alvos:
-        alp = construir_alp(modelo, estagio, norm, resolucao, grade=grade, pesos=caminho)
+        alp = construir_alp(modelo, estagio, norm, resolucao, grade=grade, pesos=caminho, dt_scale=a.dt_scale)
         # O SAM é o mesmo para todos os checkpoints: só troca o ALP dentro do wrapper.
         if sam is None:
             sam = construir_protosam(alp, cca=a.cca)
@@ -107,6 +112,7 @@ def principal(a):
             rotulo = f"{modelo}_{treino_curto}_{passo or 'pre'}_r{resolucao}{variacao}"
             avaliar(alp, a.conjunto, s, rotulo=rotulo, datasets=datasets, wrapper_sam=sam,
                     salvar_mascaras=not a.sem_mascaras, final=a.final, limite=a.limite,
+                    registrar=not a.sem_registro,
                     metadados=dict(base, passo=passo, obs=a.obs))
         del alp
         gc.collect()

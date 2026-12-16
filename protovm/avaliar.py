@@ -119,7 +119,7 @@ def construir_protosam(alp, cca=False):
 
 
 def avaliar(alp, conjunto='V', suporte='S00', rotulo=None, metadados=None, datasets=None,
-            wrapper_sam=None, salvar_mascaras=True, pasta=None, final=None, limite=None):
+            wrapper_sam=None, salvar_mascaras=True, pasta=None, final=None, limite=None, registrar=True):
     """Avalia um modelo já construído. Retorna a pasta do run e grava uma linha no registro.
 
     rotulo: nome curto do run (vai para o nome da pasta).
@@ -210,7 +210,7 @@ def avaliar(alp, conjunto='V', suporte='S00', rotulo=None, metadados=None, datas
     gravar_json(pasta / 'resumo.json', resumo)
     print(json.dumps(resumo, indent=2), flush=True)
 
-    if limite:
+    if limite or not registrar:
         print(f'Ensaio com {len(linhas)} imagens: fora do registro.', flush=True)
         return pasta
     estado = estado_do_codigo(git_inicio, git_commit())

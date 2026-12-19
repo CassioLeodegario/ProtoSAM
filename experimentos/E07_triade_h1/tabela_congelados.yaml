@@ -1,0 +1,14 @@
+titulo: "Exp. 7 — Tríade controlada ImageNet-1k congelada (e2/sem_norm, 672 px, grade 32x32, CCA=1, 20 suportes)"
+conjunto: V
+cca: 1
+metricas: [dice_alp, dice_sam]
+referencia: "VMamba-T congelado (e2/sem_norm)"
+linhas:
+  - nome: "VMamba-T congelado (e2/sem_norm)"
+    filtro: {modelo: vmamba_tiny, pesos: pre_treinado, aval_estagio: 2, aval_norm: sem_norm, aval_resolucao: 672, grade: 32}
+  - nome: "ConvNeXt-T congelado (e2/sem_norm)"
+    filtro: {modelo: convnext_tiny, pesos: pre_treinado, aval_estagio: 2, aval_norm: sem_norm, aval_resolucao: 672, grade: 32}
+  - nome: "Swin-T congelado (e2/sem_norm)"
+    filtro: {modelo: swin_t, pesos: pre_treinado, aval_estagio: 2, aval_norm: sem_norm, aval_resolucao: 672, grade: 32}
+  - nome: "MambaOut-T congelado (e2/sem_norm)"
+    filtro: {modelo: mambaout_tiny, pesos: pre_treinado, aval_estagio: 2, aval_norm: sem_norm, aval_resolucao: 672, grade: 32}

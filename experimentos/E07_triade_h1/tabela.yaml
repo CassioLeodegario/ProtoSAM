@@ -1,0 +1,22 @@
+titulo: "Exp. 7 — Tríade controlada ImageNet-1k: VMamba-T vs. ConvNeXt-T e Swin-T (672 px, grade 32x32, CCA=1, 20 suportes)"
+conjunto: V
+cca: 1
+metricas: [dice_alp, dice_sam]
+referencia: "VMamba-T EFT-SAM s1234 (p=4000, e2/sem_norm)"
+linhas:
+  - nome: "VMamba-T EFT-SAM s1234 (p=4000, e2/sem_norm)"
+    filtro: {modelo: vmamba_tiny, pesos: "eft:eft_SAM_vs_SP256_1231_20261021T194500705194Z/treino_SAM", passo: 4000, aval_estagio: 2, aval_norm: sem_norm, aval_resolucao: 672, grade: 32}
+  - nome: "ConvNeXt-T EFT-SAM s1234 vencedor (p=2000, e3/ln_unitaria)"
+    filtro: {modelo: convnext_tiny, pesos: "eft:step03_treino_convnext_tiny_sam_s1234", passo: 2000, aval_estagio: 3, aval_norm: ln_unitaria, aval_resolucao: 672, grade: 32}
+  - nome: "Swin-T EFT-SAM s1234 vencedor (p=10000, e3/checkpoint)"
+    filtro: {modelo: swin_t, pesos: "eft:step03_treino_swin_t_sam_s1234", passo: 10000, aval_estagio: 3, aval_norm: checkpoint, aval_resolucao: 672, grade: 32}
+  - nome: "ConvNeXt-T EFT-SAM s1234 leitura fixa (p=2000, e2/sem_norm)"
+    filtro: {modelo: convnext_tiny, pesos: "eft:step03_treino_convnext_tiny_sam_s1234", passo: 2000, aval_estagio: 2, aval_norm: sem_norm, aval_resolucao: 672, grade: 32}
+  - nome: "Swin-T EFT-SAM s1234 leitura fixa (p=10000, e2/sem_norm)"
+    filtro: {modelo: swin_t, pesos: "eft:step03_treino_swin_t_sam_s1234", passo: 10000, aval_estagio: 2, aval_norm: sem_norm, aval_resolucao: 672, grade: 32}
+  - nome: "VMamba-T congelado (e2/sem_norm)"
+    filtro: {modelo: vmamba_tiny, pesos: pre_treinado, aval_estagio: 2, aval_norm: sem_norm, aval_resolucao: 672, grade: 32}
+  - nome: "ConvNeXt-T congelado (e2/sem_norm)"
+    filtro: {modelo: convnext_tiny, pesos: pre_treinado, aval_estagio: 2, aval_norm: sem_norm, aval_resolucao: 672, grade: 32}
+  - nome: "Swin-T congelado (e2/sem_norm)"
+    filtro: {modelo: swin_t, pesos: pre_treinado, aval_estagio: 2, aval_norm: sem_norm, aval_resolucao: 672, grade: 32}

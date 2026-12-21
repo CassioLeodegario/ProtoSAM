@@ -1,0 +1,4 @@
+# Semente extra 2026 do MambaOut-Tiny EFT-SAM (gatilho [0,02; 0,04] de E08; receita identica a s1234 com ordem embaralhada).
+base: mambaout_tiny_sam.yaml
+semente: 2026
+embaralhar_plano: true

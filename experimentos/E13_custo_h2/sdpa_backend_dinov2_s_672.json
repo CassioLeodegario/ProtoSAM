@@ -1,0 +1,33 @@
+{
+  "flags_sdpa_pytorch": {
+    "flash_sdp_enabled": true,
+    "mem_efficient_sdp_enabled": true,
+    "math_sdp_enabled": true,
+    "cudnn_sdp_enabled": true,
+    "xformers_instalado": null
+  },
+  "dinov2_attn_module_class": "MemEffAttention",
+  "dinov2_xformers_available_flag": false,
+  "dinov2_xformers_enabled_flag": true,
+  "backend_atencao_efetivo_dinov2_s_672_fp32": "pytorch_sdpa_mem_efficient",
+  "aten_ops_atencao_observados": [
+    {
+      "op": "aten::scaled_dot_product_attention",
+      "count": 12
+    },
+    {
+      "op": "aten::_scaled_dot_product_efficient_attention",
+      "count": 12
+    },
+    {
+      "op": "aten::_efficient_attention_forward",
+      "count": 12
+    }
+  ],
+  "cuda_kernels_atencao_observados": [
+    {
+      "kernel": "fmha_cutlassF_f32_aligned_64x64_rf_sm80(PyTorchMemEffAttention::AttentionKernel<float, cutlass::arch::Sm80, true, 64, 64, 64, true, true>::Params)",
+      "count": 12
+    }
+  ]
+}

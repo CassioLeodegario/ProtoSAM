@@ -1,0 +1,27 @@
+{
+  "dinov2_s14": {
+    "latency_ms_fixar_numerica_padrao": 24.3679,
+    "latency_ms_cudnn_tf32_false": 24.379,
+    "delta_ms": 0.0111
+  },
+  "vmamba_tiny_e2_trunc": {
+    "latency_ms_fixar_numerica_padrao": 9.5078,
+    "latency_ms_cudnn_tf32_false": 13.6433,
+    "delta_ms": 4.1355
+  },
+  "convnext_tiny_e3": {
+    "latency_ms_fixar_numerica_padrao": 12.3707,
+    "latency_ms_cudnn_tf32_false": 12.633,
+    "delta_ms": 0.2623
+  },
+  "swin_t_e3": {
+    "latency_ms_fixar_numerica_padrao": 13.9707,
+    "latency_ms_cudnn_tf32_false": 14.0613,
+    "delta_ms": 0.0906
+  },
+  "mambaout_tiny_e3": {
+    "latency_ms_fixar_numerica_padrao": 13.5073,
+    "latency_ms_cudnn_tf32_false": 14.4634,
+    "delta_ms": 0.9561
+  }
+}

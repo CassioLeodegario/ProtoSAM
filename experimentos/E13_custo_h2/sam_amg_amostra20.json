@@ -1,0 +1,23 @@
+{
+  "n_amostra_medida": 20,
+  "amg_kwargs_usados": {
+    "points_per_side": 32,
+    "points_per_batch": 16,
+    "pred_iou_thresh": 0.88,
+    "stability_score_thresh": 0.95,
+    "stability_score_offset": 1.0,
+    "box_nms_thresh": 0.7,
+    "crop_n_layers": 0,
+    "min_mask_region_area": 0,
+    "output_mode": "binary_mask"
+  },
+  "mediana_s_por_img": 2.2528,
+  "media_s_por_img": 2.2515,
+  "extrapolado_1304_imgs_min_mediana": 48.96,
+  "extrapolado_1304_imgs_min_media": 48.93,
+  "media_mascaras_por_img": 28.6,
+  "vram_weights_mib": 2509.6,
+  "vram_activation_mib": 3221.5,
+  "vram_total_mib": 5731.1,
+  "vram_total_gib": 5.5968
+}

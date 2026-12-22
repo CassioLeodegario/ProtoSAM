@@ -1,0 +1,151 @@
+escopo,spec_key,input_size,componente,output_shape,weights_model_mib,resident_before_act_mib,peak_above_global_resident_mib,local_spike_mib,after_above_global_resident_mib
+estagio,vmamba_tiny_e3,672,patch_embed,"[1, 96, 168, 168]",117.08,5.37,68.25,62.88,15.71
+estagio,vmamba_tiny_e3,672,layers[0].blocks,"[1, 96, 168, 168]",117.08,15.71,371.66,355.95,26.04
+estagio,vmamba_tiny_e3,672,layers[0].downsample,"[1, 192, 84, 84]",117.08,26.04,42.81,16.77,31.21
+estagio,vmamba_tiny_e3,672,layers[1].blocks,"[1, 192, 84, 84]",117.08,20.88,198.86,177.99,26.04
+estagio,vmamba_tiny_e3,672,layers[1].downsample,"[1, 384, 42, 42]",117.08,15.71,28.52,12.81,18.29
+estagio,vmamba_tiny_e3,672,layers[2].blocks,"[1, 384, 42, 42]",117.08,13.12,101.76,88.64,15.71
+estagio,vmamba_tiny_e3,672,layers[2].downsample,"[1, 768, 21, 21]",117.08,10.54,34.67,24.13,12.54
+estagio,vmamba_tiny_e3,672,layers[3].blocks,"[1, 768, 21, 21]",117.08,9.96,55.01,45.05,11.25
+estagio,vmamba_tiny_e3,672,outnorm3,"[1, 768, 21, 21]",117.08,8.66,10.0,1.33,9.99
+estagio,vmamba_tiny_e2_trunc,672,patch_embed,"[1, 96, 168, 168]",46.37,5.17,68.04,62.88,15.5
+estagio,vmamba_tiny_e2_trunc,672,layers[0].blocks,"[1, 96, 168, 168]",46.37,15.5,372.04,356.54,25.84
+estagio,vmamba_tiny_e2_trunc,672,layers[0].downsample,"[1, 192, 84, 84]",46.37,25.84,42.61,16.77,31.01
+estagio,vmamba_tiny_e2_trunc,672,layers[1].blocks,"[1, 192, 84, 84]",46.37,20.67,198.17,177.49,25.84
+estagio,vmamba_tiny_e2_trunc,672,layers[1].downsample,"[1, 384, 42, 42]",46.37,15.5,28.32,12.81,18.09
+estagio,vmamba_tiny_e2_trunc,672,layers[2].blocks,"[1, 384, 42, 42]",46.37,12.92,101.56,88.64,15.5
+estagio,dinov2_s14,672,patch_embed,"[1, 2304, 384]",85.08,5.17,8.54,3.38,8.54
+estagio,dinov2_s14,672,blocks[0],"[1, 2305, 384]",85.08,8.54,42.8,34.26,11.92
+estagio,dinov2_s14,672,blocks[6],"[1, 2305, 384]",85.08,8.54,42.8,34.26,11.92
+estagio,dinov2_s14,672,blocks[11],"[1, 2305, 384]",85.08,8.54,43.3,34.75,11.92
+estagio,dinov2_s14,672,norm,"[1, 2305, 384]",85.08,8.54,11.94,3.4,11.92
+estagio,dinov2_l14,672,patch_embed,"[1, 2304, 1024]",1161.07,5.17,14.17,9.0,14.17
+estagio,dinov2_l14,672,blocks[0],"[1, 2305, 1024]",1161.07,14.17,104.21,90.04,23.18
+estagio,dinov2_l14,672,blocks[12],"[1, 2305, 1024]",1161.07,14.17,104.21,90.04,23.18
+estagio,dinov2_l14,672,blocks[23],"[1, 2305, 1024]",1161.07,14.17,104.21,90.04,23.18
+estagio,dinov2_l14,672,norm,"[1, 2305, 1024]",1161.07,14.17,23.19,9.02,23.18
+estagio,convnext_tiny_e3,672,features[0],"[1, 96, 168, 168]",106.13,5.17,36.39,31.22,15.5
+estagio,convnext_tiny_e3,672,features[1],"[1, 96, 168, 168]",106.13,15.5,109.84,94.34,25.84
+estagio,convnext_tiny_e3,672,features[2],"[1, 192, 84, 84]",106.13,15.5,41.91,26.4,20.67
+estagio,convnext_tiny_e3,672,features[3],"[1, 192, 84, 84]",106.13,10.34,57.5,47.17,15.5
+estagio,convnext_tiny_e3,672,features[4],"[1, 384, 42, 42]",106.13,10.34,25.63,15.29,12.92
+estagio,convnext_tiny_e3,672,features[5],"[1, 384, 42, 42]",106.13,7.75,31.01,23.26,10.34
+estagio,convnext_tiny_e3,672,features[6],"[1, 768, 21, 21]",106.13,7.75,23.67,15.92,9.5
+estagio,convnext_tiny_e3,672,features[7],"[1, 768, 21, 21]",106.13,6.92,19.25,12.34,8.92
+ss2d_stage0_blk0,vmamba_tiny_e2_trunc,672,L0.B0.norm1,"[1, 96, 168, 168]",46.37,15.5,26.06,10.55,25.84
+ss2d_stage0_blk0,vmamba_tiny_e2_trunc,672,L0.B0.ss2d.in_proj,"[1, 192, 168, 168]",46.37,25.84,46.51,20.67,46.51
+ss2d_stage0_blk0,vmamba_tiny_e2_trunc,672,L0.B0.ss2d.conv2d,"[1, 192, 168, 168]",46.37,46.51,67.18,20.67,67.18
+ss2d_stage0_blk0,vmamba_tiny_e2_trunc,672,L0.B0.ss2d.CrossScan,"[1, 4, 192, 28224]",46.37,46.51,149.87,103.36,129.2
+ss2d_stage0_blk0,vmamba_tiny_e2_trunc,672,L0.B0.ss2d.x_proj,"[1, 32, 28224]",46.37,129.2,133.24,4.04,133.24
+ss2d_stage0_blk0,vmamba_tiny_e2_trunc,672,L0.B0.ss2d.dt_projs,"[1, 768, 28224]",46.37,135.82,218.51,82.69,218.51
+ss2d_stage0_blk0,vmamba_tiny_e2_trunc,672,L0.B0.ss2d.SelectiveScanCuda,"[1, 768, 28224]",46.37,216.79,299.56,82.77,299.48
+ss2d_stage0_blk0,vmamba_tiny_e2_trunc,672,L0.B0.ss2d.CrossMerge,"[1, 192, 28224]",46.37,299.48,320.15,20.67,320.15
+ss2d_stage0_blk0,vmamba_tiny_e2_trunc,672,L0.B0.ss2d.out_norm,"[1, 192, 168, 168]",46.37,320.15,361.71,41.56,340.82
+ss2d_stage0_blk0,vmamba_tiny_e2_trunc,672,L0.B0.ss2d.out_proj,"[1, 96, 168, 168]",46.37,67.18,77.52,10.34,77.52
+ss2d_stage0_blk0,vmamba_tiny_e2_trunc,672,L0.B0.norm2,"[1, 96, 168, 168]",46.37,25.84,36.39,10.55,36.18
+ss2d_stage0_blk0,vmamba_tiny_e2_trunc,672,L0.B0.mlp.fc1,"[1, 384, 168, 168]",46.37,36.18,77.52,41.34,77.52
+ss2d_stage0_blk0,vmamba_tiny_e2_trunc,672,L0.B0.mlp.act,"[1, 384, 168, 168]",46.37,77.52,118.86,41.34,118.86
+ss2d_stage0_blk0,vmamba_tiny_e2_trunc,672,L0.B0.mlp.fc2,"[1, 96, 168, 168]",46.37,77.52,87.86,10.34,87.86
+ss2d_stage1_blk0,vmamba_tiny_e2_trunc,672,L1.B0.norm1,"[1, 192, 84, 84]",46.37,20.67,25.89,5.22,25.84
+ss2d_stage1_blk0,vmamba_tiny_e2_trunc,672,L1.B0.ss2d.in_proj,"[1, 384, 84, 84]",46.37,25.84,36.18,10.34,36.18
+ss2d_stage1_blk0,vmamba_tiny_e2_trunc,672,L1.B0.ss2d.conv2d,"[1, 384, 84, 84]",46.37,36.18,46.51,10.34,46.51
+ss2d_stage1_blk0,vmamba_tiny_e2_trunc,672,L1.B0.ss2d.CrossScan,"[1, 4, 384, 7056]",46.37,36.18,87.86,51.68,77.52
+ss2d_stage1_blk0,vmamba_tiny_e2_trunc,672,L1.B0.ss2d.x_proj,"[1, 56, 7056]",46.37,77.52,79.03,1.51,79.03
+ss2d_stage1_blk0,vmamba_tiny_e2_trunc,672,L1.B0.ss2d.dt_projs,"[1, 1536, 7056]",46.37,80.35,121.7,41.34,121.7
+ss2d_stage1_blk0,vmamba_tiny_e2_trunc,672,L1.B0.ss2d.SelectiveScanCuda,"[1, 1536, 7056]",46.37,120.59,161.98,41.39,161.94
+ss2d_stage1_blk0,vmamba_tiny_e2_trunc,672,L1.B0.ss2d.CrossMerge,"[1, 384, 7056]",46.37,161.94,172.27,10.34,172.27
+ss2d_stage1_blk0,vmamba_tiny_e2_trunc,672,L1.B0.ss2d.out_norm,"[1, 384, 84, 84]",46.37,172.27,193.0,20.73,182.61
+ss2d_stage1_blk0,vmamba_tiny_e2_trunc,672,L1.B0.ss2d.out_proj,"[1, 192, 84, 84]",46.37,46.51,51.68,5.17,51.68
+ss2d_stage1_blk0,vmamba_tiny_e2_trunc,672,L1.B0.norm2,"[1, 192, 84, 84]",46.37,25.84,31.06,5.22,31.01
+ss2d_stage1_blk0,vmamba_tiny_e2_trunc,672,L1.B0.mlp.fc1,"[1, 768, 84, 84]",46.37,31.01,51.68,20.67,51.68
+ss2d_stage1_blk0,vmamba_tiny_e2_trunc,672,L1.B0.mlp.act,"[1, 768, 84, 84]",46.37,51.68,72.35,20.67,72.35
+ss2d_stage1_blk0,vmamba_tiny_e2_trunc,672,L1.B0.mlp.fc2,"[1, 192, 84, 84]",46.37,51.68,56.85,5.17,56.85
+ss2d_stage2_blk0,vmamba_tiny_e2_trunc,672,L2.B0.norm1,"[1, 384, 42, 42]",46.37,12.92,15.52,2.6,15.5
+ss2d_stage2_blk0,vmamba_tiny_e2_trunc,672,L2.B0.ss2d.in_proj,"[1, 768, 42, 42]",46.37,15.5,20.67,5.17,20.67
+ss2d_stage2_blk0,vmamba_tiny_e2_trunc,672,L2.B0.ss2d.conv2d,"[1, 768, 42, 42]",46.37,20.67,25.84,5.17,25.84
+ss2d_stage2_blk0,vmamba_tiny_e2_trunc,672,L2.B0.ss2d.CrossScan,"[1, 4, 768, 1764]",46.37,20.67,46.51,25.84,41.34
+ss2d_stage2_blk0,vmamba_tiny_e2_trunc,672,L2.B0.ss2d.x_proj,"[1, 104, 1764]",46.37,41.34,42.06,0.71,42.04
+ss2d_stage2_blk0,vmamba_tiny_e2_trunc,672,L2.B0.ss2d.dt_projs,"[1, 3072, 1764]",46.37,42.69,63.36,20.67,63.36
+ss2d_stage2_blk0,vmamba_tiny_e2_trunc,672,L2.B0.ss2d.SelectiveScanCuda,"[1, 3072, 1764]",46.37,62.78,83.48,20.7,83.45
+ss2d_stage2_blk0,vmamba_tiny_e2_trunc,672,L2.B0.ss2d.CrossMerge,"[1, 768, 1764]",46.37,83.45,88.62,5.17,88.62
+ss2d_stage2_blk0,vmamba_tiny_e2_trunc,672,L2.B0.ss2d.out_norm,"[1, 768, 42, 42]",46.37,88.62,98.97,10.35,93.79
+ss2d_stage2_blk0,vmamba_tiny_e2_trunc,672,L2.B0.ss2d.out_proj,"[1, 384, 42, 42]",46.37,25.84,28.42,2.58,28.42
+ss2d_stage2_blk0,vmamba_tiny_e2_trunc,672,L2.B0.norm2,"[1, 384, 42, 42]",46.37,15.5,18.1,2.6,18.09
+ss2d_stage2_blk0,vmamba_tiny_e2_trunc,672,L2.B0.mlp.fc1,"[1, 1536, 42, 42]",46.37,18.09,28.42,10.34,28.42
+ss2d_stage2_blk0,vmamba_tiny_e2_trunc,672,L2.B0.mlp.act,"[1, 1536, 42, 42]",46.37,28.42,38.76,10.34,38.76
+ss2d_stage2_blk0,vmamba_tiny_e2_trunc,672,L2.B0.mlp.fc2,"[1, 384, 42, 42]",46.37,28.42,31.01,2.58,31.01
+estagio,vmamba_tiny_e3,1024,patch_embed,"[1, 96, 256, 256]",117.08,12.0,158.0,146.0,36.0
+estagio,vmamba_tiny_e3,1024,layers[0].blocks,"[1, 96, 256, 256]",117.08,36.0,862.5,826.5,60.0
+estagio,vmamba_tiny_e3,1024,layers[0].downsample,"[1, 192, 128, 128]",117.08,60.0,97.27,37.27,72.0
+estagio,vmamba_tiny_e3,1024,layers[1].blocks,"[1, 192, 128, 128]",117.08,48.0,460.13,412.13,60.0
+estagio,vmamba_tiny_e3,1024,layers[1].downsample,"[1, 384, 64, 64]",117.08,36.0,59.53,23.53,42.0
+estagio,vmamba_tiny_e3,1024,layers[2].blocks,"[1, 384, 64, 64]",117.08,30.0,236.17,206.17,36.0
+estagio,vmamba_tiny_e3,1024,layers[2].downsample,"[1, 768, 32, 32]",117.08,24.0,56.25,32.25,27.0
+estagio,vmamba_tiny_e3,1024,layers[3].blocks,"[1, 768, 32, 32]",117.08,21.0,123.84,102.84,24.0
+estagio,vmamba_tiny_e3,1024,outnorm3,"[1, 768, 32, 32]",117.08,18.0,21.01,3.01,21.0
+estagio,vmamba_tiny_e2_trunc,1024,patch_embed,"[1, 96, 256, 256]",46.37,12.0,158.0,146.0,36.0
+estagio,vmamba_tiny_e2_trunc,1024,layers[0].blocks,"[1, 96, 256, 256]",46.37,36.0,862.5,826.5,60.0
+estagio,vmamba_tiny_e2_trunc,1024,layers[0].downsample,"[1, 192, 128, 128]",46.37,60.0,97.27,37.27,72.0
+estagio,vmamba_tiny_e2_trunc,1024,layers[1].blocks,"[1, 192, 128, 128]",46.37,48.0,460.13,412.13,60.0
+estagio,vmamba_tiny_e2_trunc,1024,layers[1].downsample,"[1, 384, 64, 64]",46.37,36.0,59.06,23.06,42.0
+estagio,vmamba_tiny_e2_trunc,1024,layers[2].blocks,"[1, 384, 64, 64]",46.37,30.0,235.79,205.79,36.0
+estagio,dinov2_s14,1024,patch_embed,"[1, 5329, 384]",85.08,12.0,19.81,7.81,19.81
+estagio,dinov2_s14,1024,blocks[0],"[1, 5330, 384]",85.08,19.81,99.42,79.62,27.62
+estagio,dinov2_s14,1024,blocks[6],"[1, 5330, 384]",85.08,19.81,99.42,79.62,27.62
+estagio,dinov2_s14,1024,blocks[11],"[1, 5330, 384]",85.08,19.81,99.42,79.62,27.62
+estagio,dinov2_s14,1024,norm,"[1, 5330, 384]",85.08,19.81,27.66,7.85,27.62
+estagio,dinov2_l14,1024,patch_embed,"[1, 5329, 1024]",1161.07,12.0,32.82,20.82,32.82
+estagio,dinov2_l14,1024,blocks[0],"[1, 5330, 1024]",1161.07,32.82,242.46,209.64,53.64
+estagio,dinov2_l14,1024,blocks[12],"[1, 5330, 1024]",1161.07,32.82,242.46,209.64,53.64
+estagio,dinov2_l14,1024,blocks[23],"[1, 5330, 1024]",1161.07,32.82,242.46,209.64,53.64
+estagio,dinov2_l14,1024,norm,"[1, 5330, 1024]",1161.07,32.82,53.68,20.86,53.64
+estagio,convnext_tiny_e3,1024,features[0],"[1, 96, 256, 256]",106.13,12.0,84.5,72.5,36.0
+estagio,convnext_tiny_e3,1024,features[1],"[1, 96, 256, 256]",106.13,36.0,252.0,216.0,60.0
+estagio,convnext_tiny_e3,1024,features[2],"[1, 192, 128, 128]",106.13,36.0,96.56,60.56,48.0
+estagio,convnext_tiny_e3,1024,features[3],"[1, 192, 128, 128]",106.13,24.0,132.0,108.0,36.0
+estagio,convnext_tiny_e3,1024,features[4],"[1, 384, 64, 64]",106.13,24.0,56.88,32.88,30.0
+estagio,convnext_tiny_e3,1024,features[5],"[1, 384, 64, 64]",106.13,18.0,72.0,54.0,24.0
+estagio,convnext_tiny_e3,1024,features[6],"[1, 768, 32, 32]",106.13,18.0,42.0,24.0,21.0
+estagio,convnext_tiny_e3,1024,features[7],"[1, 768, 32, 32]",106.13,15.0,42.0,27.0,18.0
+ss2d_stage0_blk0,vmamba_tiny_e2_trunc,1024,L0.B0.norm1,"[1, 96, 256, 256]",46.37,36.0,60.5,24.5,60.0
+ss2d_stage0_blk0,vmamba_tiny_e2_trunc,1024,L0.B0.ss2d.in_proj,"[1, 192, 256, 256]",46.37,60.0,108.0,48.0,108.0
+ss2d_stage0_blk0,vmamba_tiny_e2_trunc,1024,L0.B0.ss2d.conv2d,"[1, 192, 256, 256]",46.37,108.0,156.0,48.0,156.0
+ss2d_stage0_blk0,vmamba_tiny_e2_trunc,1024,L0.B0.ss2d.CrossScan,"[1, 4, 192, 65536]",46.37,108.0,348.0,240.0,300.0
+ss2d_stage0_blk0,vmamba_tiny_e2_trunc,1024,L0.B0.ss2d.x_proj,"[1, 32, 65536]",46.37,300.0,308.0,8.0,308.0
+ss2d_stage0_blk0,vmamba_tiny_e2_trunc,1024,L0.B0.ss2d.dt_projs,"[1, 768, 65536]",46.37,314.0,506.0,192.0,506.0
+ss2d_stage0_blk0,vmamba_tiny_e2_trunc,1024,L0.B0.ss2d.SelectiveScanCuda,"[1, 768, 65536]",46.37,502.0,694.19,192.19,694.0
+ss2d_stage0_blk0,vmamba_tiny_e2_trunc,1024,L0.B0.ss2d.CrossMerge,"[1, 192, 65536]",46.37,694.0,742.0,48.0,742.0
+ss2d_stage0_blk0,vmamba_tiny_e2_trunc,1024,L0.B0.ss2d.out_norm,"[1, 192, 256, 256]",46.37,742.0,838.5,96.5,790.0
+ss2d_stage0_blk0,vmamba_tiny_e2_trunc,1024,L0.B0.ss2d.out_proj,"[1, 96, 256, 256]",46.37,156.0,252.0,96.0,180.0
+ss2d_stage0_blk0,vmamba_tiny_e2_trunc,1024,L0.B0.norm2,"[1, 96, 256, 256]",46.37,60.0,84.5,24.5,84.0
+ss2d_stage0_blk0,vmamba_tiny_e2_trunc,1024,L0.B0.mlp.fc1,"[1, 384, 256, 256]",46.37,84.0,180.0,96.0,180.0
+ss2d_stage0_blk0,vmamba_tiny_e2_trunc,1024,L0.B0.mlp.act,"[1, 384, 256, 256]",46.37,180.0,276.0,96.0,276.0
+ss2d_stage0_blk0,vmamba_tiny_e2_trunc,1024,L0.B0.mlp.fc2,"[1, 96, 256, 256]",46.37,180.0,204.01,24.01,204.0
+ss2d_stage1_blk0,vmamba_tiny_e2_trunc,1024,L1.B0.norm1,"[1, 192, 128, 128]",46.37,47.12,59.25,12.12,59.12
+ss2d_stage1_blk0,vmamba_tiny_e2_trunc,1024,L1.B0.ss2d.in_proj,"[1, 384, 128, 128]",46.37,59.12,83.12,24.0,83.12
+ss2d_stage1_blk0,vmamba_tiny_e2_trunc,1024,L1.B0.ss2d.conv2d,"[1, 384, 128, 128]",46.37,83.12,107.12,24.0,107.12
+ss2d_stage1_blk0,vmamba_tiny_e2_trunc,1024,L1.B0.ss2d.CrossScan,"[1, 4, 384, 16384]",46.37,83.12,203.12,120.0,179.12
+ss2d_stage1_blk0,vmamba_tiny_e2_trunc,1024,L1.B0.ss2d.x_proj,"[1, 56, 16384]",46.37,179.12,183.63,4.51,183.62
+ss2d_stage1_blk0,vmamba_tiny_e2_trunc,1024,L1.B0.ss2d.dt_projs,"[1, 1536, 16384]",46.37,186.62,282.62,96.0,282.62
+ss2d_stage1_blk0,vmamba_tiny_e2_trunc,1024,L1.B0.ss2d.SelectiveScanCuda,"[1, 1536, 16384]",46.37,280.13,376.22,96.09,376.13
+ss2d_stage1_blk0,vmamba_tiny_e2_trunc,1024,L1.B0.ss2d.CrossMerge,"[1, 384, 16384]",46.37,376.13,400.13,24.0,400.13
+ss2d_stage1_blk0,vmamba_tiny_e2_trunc,1024,L1.B0.ss2d.out_norm,"[1, 384, 128, 128]",46.37,400.13,448.26,48.12,424.13
+ss2d_stage1_blk0,vmamba_tiny_e2_trunc,1024,L1.B0.ss2d.out_proj,"[1, 192, 128, 128]",46.37,107.12,119.12,12.0,119.12
+ss2d_stage1_blk0,vmamba_tiny_e2_trunc,1024,L1.B0.norm2,"[1, 192, 128, 128]",46.37,59.12,71.25,12.12,71.12
+ss2d_stage1_blk0,vmamba_tiny_e2_trunc,1024,L1.B0.mlp.fc1,"[1, 768, 128, 128]",46.37,71.12,119.12,48.0,119.12
+ss2d_stage1_blk0,vmamba_tiny_e2_trunc,1024,L1.B0.mlp.act,"[1, 768, 128, 128]",46.37,119.12,167.12,48.0,167.12
+ss2d_stage1_blk0,vmamba_tiny_e2_trunc,1024,L1.B0.mlp.fc2,"[1, 192, 128, 128]",46.37,119.12,131.12,12.0,131.12
+ss2d_stage2_blk0,vmamba_tiny_e2_trunc,1024,L2.B0.norm1,"[1, 384, 64, 64]",46.37,30.0,36.03,6.03,36.0
+ss2d_stage2_blk0,vmamba_tiny_e2_trunc,1024,L2.B0.ss2d.in_proj,"[1, 768, 64, 64]",46.37,36.0,48.0,12.0,48.0
+ss2d_stage2_blk0,vmamba_tiny_e2_trunc,1024,L2.B0.ss2d.conv2d,"[1, 768, 64, 64]",46.37,48.0,60.0,12.0,60.0
+ss2d_stage2_blk0,vmamba_tiny_e2_trunc,1024,L2.B0.ss2d.CrossScan,"[1, 4, 768, 4096]",46.37,48.0,108.0,60.0,96.0
+ss2d_stage2_blk0,vmamba_tiny_e2_trunc,1024,L2.B0.ss2d.x_proj,"[1, 104, 4096]",46.37,96.0,97.64,1.64,97.62
+ss2d_stage2_blk0,vmamba_tiny_e2_trunc,1024,L2.B0.ss2d.dt_projs,"[1, 3072, 4096]",46.37,99.12,147.12,48.0,147.12
+ss2d_stage2_blk0,vmamba_tiny_e2_trunc,1024,L2.B0.ss2d.SelectiveScanCuda,"[1, 3072, 4096]",46.37,145.76,193.81,48.05,193.76
+ss2d_stage2_blk0,vmamba_tiny_e2_trunc,1024,L2.B0.ss2d.CrossMerge,"[1, 768, 4096]",46.37,193.76,205.76,12.0,205.76
+ss2d_stage2_blk0,vmamba_tiny_e2_trunc,1024,L2.B0.ss2d.out_norm,"[1, 768, 64, 64]",46.37,205.76,229.79,24.03,217.76
+ss2d_stage2_blk0,vmamba_tiny_e2_trunc,1024,L2.B0.ss2d.out_proj,"[1, 384, 64, 64]",46.37,60.0,66.0,6.0,66.0
+ss2d_stage2_blk0,vmamba_tiny_e2_trunc,1024,L2.B0.norm2,"[1, 384, 64, 64]",46.37,36.0,42.03,6.03,42.0
+ss2d_stage2_blk0,vmamba_tiny_e2_trunc,1024,L2.B0.mlp.fc1,"[1, 1536, 64, 64]",46.37,42.0,66.0,24.0,66.0
+ss2d_stage2_blk0,vmamba_tiny_e2_trunc,1024,L2.B0.mlp.act,"[1, 1536, 64, 64]",46.37,66.0,90.0,24.0,90.0
+ss2d_stage2_blk0,vmamba_tiny_e2_trunc,1024,L2.B0.mlp.fc2,"[1, 384, 64, 64]",46.37,66.0,72.0,6.0,72.0

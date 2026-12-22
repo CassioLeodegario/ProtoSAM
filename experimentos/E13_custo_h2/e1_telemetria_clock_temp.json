@@ -1,0 +1,18 @@
+{
+  "inicio": {
+    "tag": "e1_inicio",
+    "utc": "2026-12-22T16:30:18.925125+00:00",
+    "disponivel": false,
+    "clocks_sm": "",
+    "temperature_gpu": "",
+    "erro": "Failed to initialize NVML: Driver/library version mismatch\nNVML library version: 595.112"
+  },
+  "fim": {
+    "tag": "e1_fim_apos_repeticao",
+    "utc": "2026-12-22T16:38:18.959313+00:00",
+    "disponivel": false,
+    "clocks_sm": "",
+    "temperature_gpu": "",
+    "erro": "Failed to initialize NVML: Driver/library version mismatch\nNVML library version: 595.112"
+  }
+}

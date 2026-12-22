@@ -1,0 +1,178 @@
+{
+  "sam_amg": {
+    "pasta": "/home/1542521/cassio_pereira/ProtoSAM-repro/reproducao/dados_SAM_EFT512_20261021T111951917870Z",
+    "existe": true,
+    "arquivos": {
+      "config.json": {
+        "experimento": "candidatas SAM para EFT; somente geracao",
+        "modelo": "vit_h",
+        "checkpoint": "/home/1542521/cassio_pereira/ProtoSAM-repro/pretrained_model/sam_vit_h.pth",
+        "checkpoint_sha256": "a7bf3b02f3ebf1267aba913ff637d9a2d5c33d3173bb679e46d9f338c26f262e",
+        "parametros_AMG": {
+          "points_per_side": 32,
+          "points_per_batch": 16,
+          "pred_iou_thresh": 0.88,
+          "stability_score_thresh": 0.95,
+          "stability_score_offset": 1.0,
+          "box_nms_thresh": 0.7,
+          "crop_n_layers": 0,
+          "min_mask_region_area": 0,
+          "output_mode": "binary_mask"
+        },
+        "entrada_rgb": "cache512 conferido por SHA256",
+        "inspecao_origem": "/home/1542521/cassio_pereira/ProtoSAM-repro/reproducao/inspecao_regioesSAM_20261021T105545994828Z",
+        "inspecao_config_sha256": "a784b68458cbb236032ecf0a26cef52a526bb00561020bdc7f7e17804ee68f9a",
+        "referencia": "/home/1542521/cassio_pereira/ProtoSAM-repro/reproducao/eft_ultima672_10000_wd001_20261018T141350233303Z",
+        "plano_referencia_sha256": "880b04375c4a25fa0efd326afc666011c47fe460c5180ad91653fe0cb4be024b",
+        "script_sha256": "dbbce2dbec44d2ada6a25a011b732eeb3d299e3d64a3bb3f8b9f99b1e07c7f76",
+        "fonte_AMG_sha256": "c818960c61c4f51d3f5a2286034d4b5f491e05ab1e84f3155756d9d031375d01",
+        "n_imagens_treino": 1304,
+        "validacao_processada": false,
+        "mascaras_manuais_utilizadas": false,
+        "DINO_utilizado": false,
+        "filtros": {
+          "area_interna_minima_pixels": 100,
+          "fracao_interna_minima": 0.95,
+          "cobertura_area_util_minima": 0.005,
+          "cobertura_area_util_maxima": 0.8,
+          "grade": [
+            32,
+            32
+          ],
+          "kernel": 4,
+          "background_interno": ">=1 celula com ocupacao>0.95 em support e query",
+          "duplicatas": "somente mascaras recortadas exatamente iguais",
+          "sobreposicoes": "preservadas"
+        },
+        "torch": "2.7.1+cu128",
+        "cuda": "12.8",
+        "gpu": "NVIDIA GeForce RTX 5090 Laptop GPU"
+      },
+      "concluido.json": {
+        "imagens_processadas": 1304,
+        "imagens_elegiveis": 1231,
+        "imagens_sem_candidata": 73,
+        "cobertura_imagens_pct": 94.40184049079754,
+        "total_candidatas": 3948,
+        "candidatas_por_imagem": {
+          "minimo": 0,
+          "mediana": 3.0,
+          "media": 3.0276073619631902,
+          "maximo": 16
+        },
+        "area_candidatas_pct_da_area_util": {
+          "p10": 0.5591182395408404,
+          "mediana": 4.337935016217502,
+          "p90": 27.361698712353174
+        },
+        "indices_sem_candidata": [
+          5,
+          15,
+          19,
+          77,
+          80,
+          84,
+          86,
+          88,
+          89,
+          91,
+          94,
+          103,
+          106,
+          128,
+          130,
+          131,
+          133,
+          134,
+          135,
+          138,
+          142,
+          143,
+          147,
+          148,
+          151,
+          167,
+          264,
+          314,
+          327,
+          360,
+          364,
+          365,
+          366,
+          391,
+          415,
+          440,
+          447,
+          448,
+          453,
+          456,
+          458,
+          460,
+          466,
+          469,
+          500,
+          507,
+          522,
+          582,
+          609,
+          627,
+          642,
+          643,
+          674,
+          685,
+          686,
+          744,
+          768,
+          808,
+          819,
+          822,
+          897,
+          945,
+          984,
+          1019,
+          1101,
+          1130,
+          1184,
+          1241,
+          1246,
+          1256,
+          1326,
+          1363,
+          1428
+        ],
+        "validacao_processada": false,
+        "episodios_montados": false,
+        "treinamento_iniciado": false
+      }
+    }
+  },
+  "sp256": {
+    "pasta": "/home/1542521/cassio_pereira/ProtoSAM-repro/reproducao/eft_sp_dados512_regioes256_20261016T212513467126Z",
+    "existe": true,
+    "arquivos": {
+      "config.json": {
+        "resolucao_rgb": [
+          512,
+          512
+        ],
+        "resolucao_origem_regioes": [
+          256,
+          256
+        ],
+        "rgb": "imagem original convertida para RGB; resize PIL BILINEAR",
+        "rotulos": "replicacao 2x2, equivalente a nearest-neighbor",
+        "superpixels_recalculados": false,
+        "regiao_util_recalculada": false,
+        "episodios": "mesmas imagens, regioes e ordem do plano historico",
+        "mascaras_manuais_utilizadas": false,
+        "dados256": "/home/1542521/cassio_pereira/ProtoSAM-repro/reproducao/eft_sp_piloto_dados_20261011T152315570066Z",
+        "plano_origem": "/home/1542521/cassio_pereira/ProtoSAM-repro/reproducao/eft_tiny_2000_v2_20261011T204725195685Z/planos.json",
+        "plano_origem_sha256": "4c03558e34bd076ce5fe709de3c78459060687c4cc62cc7c47723b1aaa6fe242",
+        "divisao_origem_sha256": "c6ac65885098d5240051b98c750719673376b528f9d9e6c9d28f4b38d3272239",
+        "mapeamento_caminhos": {
+          "/workspace": "/home/1542521/cassio_pereira"
+        }
+      }
+    }
+  }
+}

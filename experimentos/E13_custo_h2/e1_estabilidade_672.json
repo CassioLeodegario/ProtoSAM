@@ -1,0 +1,127 @@
+{
+  "ordem_passada_1": [
+    "dinov2_s14",
+    "vmamba_tiny_e3",
+    "vmamba_tiny_e2_trunc"
+  ],
+  "ordem_passada_2_invertida": [
+    "vmamba_tiny_e2_trunc",
+    "vmamba_tiny_e3",
+    "dinov2_s14"
+  ],
+  "veredito_oficial_passada_1": "REJEITADA",
+  "veredito_checagem_passada_2": "REJEITADA",
+  "vereditos_concordam": true,
+  "passada_1": {
+    "dinov2_s14": {
+      "latency_ms_median": 24.3679,
+      "vram_weights_mib": 85.08,
+      "vram_activation_mib": 43.3,
+      "vram_total_mib": 128.37,
+      "limiar_max_latencia_ms_10pct": 21.9311,
+      "limiar_max_vram_total_mib_10pct": 115.53
+    },
+    "candidatos": {
+      "vmamba_tiny_e3": {
+        "latency_ms_median": 10.7006,
+        "reducao_latencia_vs_dinov2_s_pct": 56.09,
+        "passa_eixo_latencia_10pct": true,
+        "vram_weights_mib": 117.08,
+        "vram_activation_mib": 371.66,
+        "vram_total_mib": 488.74,
+        "reducao_vram_total_vs_dinov2_s_pct": -280.73,
+        "passa_eixo_vram_total_10pct": false,
+        "passa_ambos_eixos": false
+      },
+      "vmamba_tiny_e2_trunc": {
+        "latency_ms_median": 9.5078,
+        "reducao_latencia_vs_dinov2_s_pct": 60.98,
+        "passa_eixo_latencia_10pct": true,
+        "vram_weights_mib": 46.37,
+        "vram_activation_mib": 372.04,
+        "vram_total_mib": 418.42,
+        "reducao_vram_total_vs_dinov2_s_pct": -225.95,
+        "passa_eixo_vram_total_10pct": false,
+        "passa_ambos_eixos": false
+      }
+    }
+  },
+  "passada_2_invertida": {
+    "dinov2_s14": {
+      "latency_ms_median": 24.7447,
+      "vram_weights_mib": 85.08,
+      "vram_activation_mib": 43.3,
+      "vram_total_mib": 128.37,
+      "limiar_max_latencia_ms_10pct": 22.2702,
+      "limiar_max_vram_total_mib_10pct": 115.53
+    },
+    "candidatos": {
+      "vmamba_tiny_e3": {
+        "latency_ms_median": 11.164,
+        "reducao_latencia_vs_dinov2_s_pct": 54.88,
+        "passa_eixo_latencia_10pct": true,
+        "vram_weights_mib": 117.08,
+        "vram_activation_mib": 371.66,
+        "vram_total_mib": 488.74,
+        "reducao_vram_total_vs_dinov2_s_pct": -280.73,
+        "passa_eixo_vram_total_10pct": false,
+        "passa_ambos_eixos": false
+      },
+      "vmamba_tiny_e2_trunc": {
+        "latency_ms_median": 9.5828,
+        "reducao_latencia_vs_dinov2_s_pct": 61.27,
+        "passa_eixo_latencia_10pct": true,
+        "vram_weights_mib": 46.37,
+        "vram_activation_mib": 372.04,
+        "vram_total_mib": 418.42,
+        "reducao_vram_total_vs_dinov2_s_pct": -225.95,
+        "passa_eixo_vram_total_10pct": false,
+        "passa_ambos_eixos": false
+      }
+    }
+  },
+  "derivas_relativas_por_celula": {
+    "dinov2_s14": {
+      "lat_passada1_ms": 24.3679,
+      "lat_passada2_invertida_ms": 24.7447,
+      "deriva_relativa_latencia_pct": 1.546,
+      "vram_total_passada1_mib": 128.37,
+      "vram_total_passada2_invertida_mib": 128.37,
+      "deriva_relativa_vram_total_pct": 0.0
+    },
+    "vmamba_tiny_e3": {
+      "lat_passada1_ms": 10.7006,
+      "lat_passada2_invertida_ms": 11.164,
+      "deriva_relativa_latencia_pct": 4.331,
+      "vram_total_passada1_mib": 488.74,
+      "vram_total_passada2_invertida_mib": 488.74,
+      "deriva_relativa_vram_total_pct": 0.0
+    },
+    "vmamba_tiny_e2_trunc": {
+      "lat_passada1_ms": 9.5078,
+      "lat_passada2_invertida_ms": 9.5828,
+      "deriva_relativa_latencia_pct": 0.789,
+      "vram_total_passada1_mib": 418.42,
+      "vram_total_passada2_invertida_mib": 418.42,
+      "deriva_relativa_vram_total_pct": 0.0
+    }
+  },
+  "telemetria_clock_temp": {
+    "inicio": {
+      "tag": "e1_inicio",
+      "utc": "2026-12-22T16:30:18.925125+00:00",
+      "disponivel": false,
+      "clocks_sm": "",
+      "temperature_gpu": "",
+      "erro": "Failed to initialize NVML: Driver/library version mismatch\nNVML library version: 595.112"
+    },
+    "fim": {
+      "tag": "e1_fim_apos_repeticao",
+      "utc": "2026-12-22T16:38:18.959313+00:00",
+      "disponivel": false,
+      "clocks_sm": "",
+      "temperature_gpu": "",
+      "erro": "Failed to initialize NVML: Driver/library version mismatch\nNVML library version: 595.112"
+    }
+  }
+}

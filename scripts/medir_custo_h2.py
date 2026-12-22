@@ -264,6 +264,7 @@ def _supported_ops():
         'aten::eq': None, 'aten::ne': None, 'aten::lt': None, 'aten::gt': None,
         'aten::le': None, 'aten::ge': None, 'aten::logical_not': None,
         'aten::type_as': None, 'aten::copy_': None, 'aten::lift_fresh_copy': None,
+        'aten::fill_': None, 'aten::zero_': None,
         'aten::upsample_bicubic2d': None, 'aten::upsample_bilinear2d': None, 'aten::upsample_nearest2d': None,
         'prim::PythonOp.CrossScan': None,
         'prim::PythonOp.CrossMerge': None,
@@ -346,7 +347,13 @@ def _capture_tokens_real(alp, modelo: str, estagio: int | None, x: torch.Tensor)
 
 
 @torch.no_grad()
-def _bench_e1_one(spec_key: str, size: int, device: torch.device, do_flops: bool = True) -> dict:
+def _bench_e1_one(
+    spec_key: str,
+    size: int,
+    device: torch.device,
+    do_flops: bool = True,
+    precomputed_flops: tuple[float, dict, dict] | None = None,
+) -> dict:
     spec = ENCODER_SPECS[spec_key]
     base = _clear_cuda(device)
     torch.cuda.reset_peak_memory_stats(device)
@@ -390,7 +397,10 @@ def _bench_e1_one(spec_key: str, size: int, device: torch.device, do_flops: bool
         times = np.array([starts[i].elapsed_time(ends[i]) for i in range(REPEATS_E1)], dtype=np.float64)
 
         tokens_real = _capture_tokens_real(alp, spec['modelo'], spec['estagio'], x)
-        if do_flops:
+        if precomputed_flops is not None:
+            gflops, unsupported, by_op = precomputed_flops
+            assert not unsupported, f'Operações não contabilizadas pelo fvcore em {spec_key}@{size}: {unsupported}'
+        elif do_flops:
             gflops, unsupported, by_op = _measure_flops(FeatWrap(alp), x)
             assert not unsupported, f'Operações não contabilizadas pelo fvcore em {spec_key}@{size}: {unsupported}'
         else:
@@ -438,7 +448,11 @@ def _bench_e1_one(spec_key: str, size: int, device: torch.device, do_flops: bool
 
 
 @torch.no_grad()
-def _bench_sam_h_image_encoder(device: torch.device, size: int = 1024) -> dict:
+def _bench_sam_h_image_encoder(
+    device: torch.device,
+    size: int = 1024,
+    precomputed_flops: tuple[float, dict, dict] | None = None,
+) -> dict:
     from models.segment_anything import sam_model_registry
 
     ckpt = RAIZ / 'pretrained_model' / 'sam_vit_h.pth'
@@ -482,7 +496,10 @@ def _bench_sam_h_image_encoder(device: torch.device, size: int = 1024) -> dict:
         torch.cuda.synchronize(device)
         times = np.array([starts[i].elapsed_time(ends[i]) for i in range(REPEATS_E1)], dtype=np.float64)
 
-        gflops, unsupported, by_op = _measure_flops(enc, x)
+        if precomputed_flops is not None:
+            gflops, unsupported, by_op = precomputed_flops
+        else:
+            gflops, unsupported, by_op = _measure_flops(enc, x)
         assert not unsupported, f'Operações não contabilizadas no SAM-H: {unsupported}'
         n_params = sum(p.numel() for p in enc.parameters())
 
@@ -669,11 +686,54 @@ def _avaliar_veredito_672_de_mapa(by_672: dict[str, dict]) -> tuple[str, dict]:
     return ver, det
 
 
+@torch.no_grad()
+def _precheck_flops_e1(
+    jobs: list[tuple[str, int]],
+    device: torch.device,
+) -> dict[tuple[str, int], tuple[float, dict, dict]]:
+    """Pré-checagem de FLOPs (fvcore) nas 54 células (53 specs×res + SAM-H@1024) ANTES de iniciar a cronometragem."""
+    from models.segment_anything import sam_model_registry
+
+    n_total = len(jobs) + 1
+    print(f'[E1 PRE-CHECK FLOPs] Verificando fvcore nas {n_total} células antes de cronometrar...', flush=True)
+    cache: dict[tuple[str, int], tuple[float, dict, dict]] = {}
+    faltantes: dict[str, dict] = {}
+    with torch.autocast('cuda', enabled=False):
+        for idx, (sk, sz) in enumerate(jobs, 1):
+            _clear_cuda(device)
+            alp = _construir_por_spec(sk, sz)
+            x = torch.randn(1, 3, sz, sz, device=device, dtype=torch.float32)
+            gflops, unsupported, by_op = _measure_flops(FeatWrap(alp), x)
+            cache[(sk, sz)] = (gflops, unsupported, by_op)
+            if unsupported:
+                faltantes[f'{sk}@{sz}'] = unsupported
+                print(f'  [FALTA OP {idx:02d}/{n_total:02d}] {sk}@{sz}: {unsupported}', flush=True)
+            del alp, x
+            _clear_cuda(device)
+
+        ckpt = RAIZ / 'pretrained_model' / 'sam_vit_h.pth'
+        assert ckpt.is_file(), f'Checkpoint SAM-H ausente: {ckpt}'
+        _clear_cuda(device)
+        enc = sam_model_registry['vit_h'](checkpoint=str(ckpt)).image_encoder.to(device, dtype=torch.float32).eval()
+        enc.requires_grad_(False)
+        x_sam = torch.randn(1, 3, 1024, 1024, device=device, dtype=torch.float32)
+        gf_sam, unsup_sam, by_op_sam = _measure_flops(enc, x_sam)
+        cache[('sam_h_image_encoder', 1024)] = (gf_sam, unsup_sam, by_op_sam)
+        if unsup_sam:
+            faltantes['sam_h_image_encoder@1024'] = unsup_sam
+            print(f'  [FALTA OP {n_total:02d}/{n_total:02d}] sam_h_image_encoder@1024: {unsup_sam}', flush=True)
+        del enc, x_sam
+        _clear_cuda(device)
+
+    assert not faltantes, f'Operações não contabilizadas pelo fvcore na pré-checagem E1: {faltantes}'
+    print(f'[E1 PRE-CHECK FLOPs OK] Todas as {len(cache)}/{n_total} células contadas com 0 operações faltantes.', flush=True)
+    return cache
+
+
 def cmd_e1(args):
     out_dir = Path(args.out_dir)
     device = _preparar_ambiente(args.gpu_id, args.seed)
     _guarda_vram_livre(device, out_dir, 'e1_inicio')
-    telem_ini = _ler_clock_e_temp_nvidia_smi('e1_inicio')
 
     sweep_specs = [
         'dinov2_l14', 'dinov2_b14', 'dinov2_s14',
@@ -689,10 +749,13 @@ def cmd_e1(args):
     ]
 
     jobs = [(sk, sz) for sk in sweep_specs for sz in SIZES_E1] + [(sk, 672) for sk in only_672_specs]
+    flops_cache = _precheck_flops_e1(jobs, device)
+    telem_ini = _ler_clock_e_temp_nvidia_smi('e1_inicio')
+
     records = []
     for idx, (sk, sz) in enumerate(jobs, 1):
         print(f"[E1 {idx:02d}/{len(jobs) + 1:02d}] {sk} @ {sz} px ...", flush=True)
-        rec = _bench_e1_one(sk, sz, device, do_flops=True)
+        rec = _bench_e1_one(sk, sz, device, do_flops=True, precomputed_flops=flops_cache[(sk, sz)])
         records.append(rec)
         print(
             f"  params={rec['encoder_params_M']:.2f}M | tokens={rec['tokens_real']}^2->ALP {rec['feature_hw_alp']}^2 | "
@@ -704,7 +767,7 @@ def cmd_e1(args):
         )
 
     print(f"[E1 {len(jobs) + 1:02d}/{len(jobs) + 1:02d}] sam_h_image_encoder @ 1024 px ...", flush=True)
-    rec_sam = _bench_sam_h_image_encoder(device, 1024)
+    rec_sam = _bench_sam_h_image_encoder(device, 1024, precomputed_flops=flops_cache[('sam_h_image_encoder', 1024)])
     records.append(rec_sam)
     print(
         f"  params={rec_sam['encoder_params_M']:.2f}M | {rec_sam['gflops']:.3f} GFLOPs | "
@@ -717,7 +780,7 @@ def cmd_e1(args):
     rep_records = []
     for idx_r, sk in enumerate(ordem_invertida_672, 1):
         print(f"[E1-REPETICAO-INVERTIDA {idx_r}/3] {sk} @ 672 px ...", flush=True)
-        rec_r = _bench_e1_one(sk, 672, device, do_flops=True)
+        rec_r = _bench_e1_one(sk, 672, device, do_flops=True, precomputed_flops=flops_cache[(sk, 672)])
         rec_r['passada'] = 2
         rec_r['ordem_na_passada'] = idx_r
         rep_records.append(rec_r)
@@ -1642,7 +1705,7 @@ def _extrair_tempo_historico_min(meta: dict) -> tuple[float | None, float | None
 @torch.no_grad()
 def _medir_amostra_sam_amg(device: torch.device, meta_amg: dict, n_warmup: int = 3, n_timed: int = 20) -> dict:
     """Cronometra SAM-AMG (SAM-H, 512x512) em 20 imagens únicas do pool EFT (zero imagem de V ou T*)."""
-    from segment_anything import SamAutomaticMaskGenerator, sam_model_registry
+    from models.segment_anything import SamAutomaticMaskGenerator, sam_model_registry
 
     plano = ler_json(PLANO_SAM_DIR / 'planos.json')['treino']
     nomes_bloqueados = set(protocolo.nomes('V'))

@@ -41,3 +41,7 @@ Tabelas e CSVs gerados automaticamente em `experimentos/E13_custo_h2/` por `pyth
 ## Decisão
 
 A preencher após a execução.
+
+## Adendo de pré-execução (2026-12-22, antes de qualquer medição commitada — Métricas / contagem de FLOPs `fvcore`)
+
+- **Esclarecimento de `Métrica` (GFLOPs secundários via `fvcore`):** seguindo o padrão do `fvcore`, operações puramente de preenchimento constante, zeramento ou cópia de memória sem multiplicação nem soma aritmética (`aten::fill_`, `aten::zero_`, `aten::copy_`, `aten::lift_fresh_copy`, `aten::masked_fill`, `aten::masked_fill_`, etc., como o preenchimento da máscara das janelas deslocadas no `Swin-T`) contam `0` FLOPs, mantendo a asserção estrita `flops_unsupported_ops == {}` verificada em pré-checagem nas 54 células do `E1` (incluindo `SAM-H @ 1024 px`) antes do início da cronometragem. Nenhuma métrica primária nem a regra de decisão da `H2` sofre alteração.

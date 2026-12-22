@@ -99,6 +99,8 @@ def _hierarquico_pretreinado(modelo):
 def _truncar_estagio2(modelo, encoder):
     """Remove fisicamente blocos/camadas posteriores ao estágio 2 antes de alocar na GPU."""
     if modelo.startswith('vmamba_'):
+        if hasattr(encoder.outnorm3, 'eps'):
+            encoder._eps_ln = encoder.outnorm3.eps
         encoder.layers[2].downsample = nn.Identity()
         encoder.layers = nn.ModuleList(list(encoder.layers)[:3])
         encoder.outnorm3 = nn.Identity()
@@ -128,7 +130,7 @@ def _features_vmamba(encoder, imagens, estagio, norm):
         return encoder.outnorm3(saida)
     if norm == 'ln_unitaria':
         c = saida.shape[1]
-        eps = encoder.outnorm3.eps if hasattr(encoder.outnorm3, 'eps') else 1e-6
+        eps = getattr(encoder, '_eps_ln', getattr(encoder.outnorm3, 'eps', 1e-6))
         return F.layer_norm(saida.permute(0, 2, 3, 1), (c,), eps=eps).permute(0, 3, 1, 2).contiguous()
     return saida
 

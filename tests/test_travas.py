@@ -136,6 +136,62 @@ def test_polipos_v2_preserva_v1_e_trava_4_conjuntos():
     assert c_nomes.isdisjoint(set(protocolo.nomes('V')))
     assert c_nomes.isdisjoint({protocolo.suporte(sid) for sid in protocolo.ids_suportes('S')})
 
+def test_finais_polipos_e_abdome_e_disjuncao_splits():
+    # Sem importar torch: usa exclusivamente protovm.protocolo (roda em qualquer máquina)
+    # 1. Pólipos: 11 itens congelados em protocolo/finais.yaml, todos 672 px e CCA=True
+    fp = protocolo.finais()
+    assert len(fp) == 11, f'Esperados 11 itens em protocolo/finais.yaml, obtidos {len(fp)}'
+    for nome, it in fp.items():
+        assert it['resolucao'] == 672 and it['cca'] is True, it
+        if it['pesos_sha256'] is not None:
+            assert len(it['pesos_sha256']) == 64 and all(c in '0123456789abcdef' for c in it['pesos_sha256']), it
+
+    # Disjunção estrita do pool EFT e suportes contra as 738 imagens de teste (Checklist K)
+    pasta_tr = protocolo.carregar()['pasta_treino']['imagens']
+    pool_nomes = set(protocolo.pool_eft())
+    pool_caminhos = {(pasta_tr, n) for n in pool_nomes}
+    s_nomes = {protocolo.suporte(sid) for sid in protocolo.ids_suportes('S')}
+    c_nomes = {protocolo.suporte(cid) for cid in protocolo.ids_suportes('C')}
+    sup_caminhos = {(pasta_tr, n) for n in (s_nomes | c_nomes)}
+    for cj in protocolo.TRAVADOS:
+        pasta_cj, _ = protocolo.pasta_conjunto(cj)
+        cj_caminhos = {(pasta_cj, n) for n in protocolo.nomes(cj)}
+        assert pool_caminhos.isdisjoint(cj_caminhos), cj
+        assert sup_caminhos.isdisjoint(cj_caminhos), cj
+    # Nas fontes in-domain (Kvasir T e CVC-ClinicDB T_clinicdb), até os nomes simples são disjuntos:
+    for cj_in in ('T', 'T_clinicdb'):
+        nomes_in = set(protocolo.nomes(cj_in))
+        assert pool_nomes.isdisjoint(nomes_in), cj_in
+        assert s_nomes.isdisjoint(nomes_in) and c_nomes.isdisjoint(nomes_in), cj_in
+
+    # 2. Abdome: 34 itens congelados em protocolo/finais_abdome.yaml (17 MR + 17 CT) e trava de código
+    fa = protocolo.finais_abdome()
+    assert len(fa) == 34, f'Esperados 34 itens em protocolo/finais_abdome.yaml, obtidos {len(fa)}'
+    for nome, it in fa.items():
+        assert it['nome'] == nome and set(it) <= {'nome', *protocolo.CAMPOS_FINAL_ABDOME}, it
+        assert it['resolucao'] == 672 and it['cca'] is True and it['protocolo'] == 'oficial' and it['mascara'] == 'indice0', it
+        if it['pesos_sha256'] is not None:
+            assert len(it['pesos_sha256']) == 64 and all(c in '0123456789abcdef' for c in it['pesos_sha256']), it
+
+    exemplo = fa['mr_vmamba_tiny_pos020_dt033']
+    assert protocolo.item_final_abdome('mr_vmamba_tiny_pos020_dt033', LIMPO, fa) is exemplo
+    assert '--final' in recusa(protocolo.item_final_abdome, None, LIMPO, fa)
+    assert 'sem commit' in recusa(protocolo.item_final_abdome, 'mr_vmamba_tiny_pos020_dt033', SUJO, fa)
+    desc_ok = dict(exemplo, dt_scale=1.0 / 3.0, pos_can=0.2)
+    desc_ok.pop('nome')
+    protocolo.conferir_final_abdome(exemplo, desc_ok)
+    assert 'dt_scale' in recusa(protocolo.conferir_final_abdome, exemplo, dict(desc_ok, dt_scale=0.5))
+    assert 'pos_can' in recusa(protocolo.conferir_final_abdome, exemplo, dict(desc_ok, pos_can=0.0))
+    assert 'pesos_sha256' in recusa(protocolo.conferir_final_abdome, fa['mr_vmamba_tiny_eft_sam_p0500'],
+                                    dict(fa['mr_vmamba_tiny_eft_sam_p0500'], pesos_sha256='0' * 64))
+
+    # Disjunção estrita entre teste, validação e ajuste em MR e CT (Checklist K)
+    for mod, cfg in protocolo.SPLITS_ABDOME.items():
+        s_t, s_v, s_a = set(cfg['teste']), set(cfg['validacao']), set(cfg['ajuste'])
+        assert s_t.isdisjoint(s_v) and s_t.isdisjoint(s_a) and s_v.isdisjoint(s_a), mod
+        assert set(cfg['suportes_teste']) <= s_t and len(cfg['suportes_teste']) == 5, mod
+
+
 if __name__ == '__main__':
     for nome, funcao in list(globals().items()):
         if nome.startswith('test_'):

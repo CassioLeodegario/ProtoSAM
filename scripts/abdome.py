@@ -49,6 +49,9 @@ a.add_argument('--fatias-max', type=int, default=8)
 a.add_argument('--suportes', type=int, nargs='*', default=None, help='ensaio: só estes pacientes-suporte')
 a.add_argument('--limite', type=int, default=None, help='ensaio: N fatias por paciente; fora do registro')
 a.add_argument('--sem-registro', action='store_true', help='ensaio: não grava em resultados/abdome.csv')
+a.add_argument('--conjunto', choices=abdome.CONJUNTOS, default='validacao',
+               help="conjunto abdominal: 'validacao' (padrão) ou 'teste' (exige --final em protocolo/finais_abdome.yaml)")
+a.add_argument('--final', default=None, help='item de protocolo/finais_abdome.yaml; obrigatório com --conjunto teste')
 a.add_argument('--obs', default='')
 sub.add_parser('resumo')
 args = p.parse_args()
@@ -60,9 +63,15 @@ elif args.comando == 'treinar':
 elif args.comando == 'resumo':
     print('\n'.join(abdome.resumo()))
 else:
+    from protovm import protocolo as proto_polipos
     from protovm.avaliar import construir_protosam, exigir_kernel_cuda
     from protovm.encoder import construir_alp, parse_dt_scale
-    from protovm.util import ler_json
+    from protovm.util import git_commit, ler_json
+    try:
+        if args.conjunto in abdome.TRAVADOS:
+            abdome.item_final_abdome(args.final, git_commit())  # recusa antes de alocar GPU
+    except proto_polipos.Trava as erro:
+        sys.exit(f'TRAVA: {erro}')
     if args.treino:
         treino = (RAIZ / args.treino).resolve()
         cfg = ler_json(treino / 'config.json')
@@ -78,6 +87,8 @@ else:
         mod, modelo = args.modalidade, args.modelo
         entrada = args.entrada or abdome.MODALIDADES[mod]['entrada']
         alvos, base, padrao = [(None, '')], {'pesos': 'pre_treinado'}, (3, 'checkpoint')
+    if args.conjunto in abdome.TRAVADOS and len(alvos) != 1:
+        sys.exit('TRAVA: O conjunto de teste abdominal avalia exatamente um checkpoint por item --final.')
     if modelo.startswith('vmamba'):
         exigir_kernel_cuda()
     estagio, norm = args.estagio or padrao[0], args.norm or padrao[1]
@@ -99,13 +110,17 @@ else:
                 abdome.usar_maior_score(sam[1])
         else:
             sam[0].model = alp
-        abdome.avaliar(alp, sam, mod, entrada, dict(base, passo=passo, obs=args.obs), fatias_max=args.fatias_max,
-                       suportes=args.suportes, registrar=not args.sem_registro, protocolo=args.protocolo, cache_suporte=not args.sem_cache, limite=args.limite,
-                       rotulo=f"{modelo}_{passo or 'pre'}_e{estagio}{'_cca' if args.cca else ''}"
-                              f"{'_' + abdome.variante_de(alp.descricao) if abdome.variante_de(alp.descricao) else ''}"
-                              f"{'_' + entrada if entrada != abdome.MODALIDADES[mod]['entrada'] else ''}"
-                              f"{'_score' if args.mascara == 'maior_score' else ''}"
-                              f"{'_oficial' if args.protocolo == 'oficial' else ''}")
+        try:
+            abdome.avaliar(alp, sam, mod, entrada, dict(base, passo=passo, obs=args.obs), fatias_max=args.fatias_max,
+                           suportes=args.suportes, registrar=not args.sem_registro, protocolo=args.protocolo,
+                           cache_suporte=not args.sem_cache, limite=args.limite, conjunto=args.conjunto, final=args.final,
+                           rotulo=f"{modelo}_{passo or 'pre'}_e{estagio}{'_cca' if args.cca else ''}"
+                                  f"{'_' + abdome.variante_de(alp.descricao) if abdome.variante_de(alp.descricao) else ''}"
+                                  f"{'_' + entrada if entrada != abdome.MODALIDADES[mod]['entrada'] else ''}"
+                                  f"{'_score' if args.mascara == 'maior_score' else ''}"
+                                  f"{'_oficial' if args.protocolo == 'oficial' else ''}")
+        except proto_polipos.Trava as erro:
+            sys.exit(f'TRAVA: {erro}')
         del alp
         gc.collect()
         torch.cuda.empty_cache()

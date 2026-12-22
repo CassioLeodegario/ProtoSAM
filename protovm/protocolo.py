@@ -124,6 +124,71 @@ def conferir_final(item, descricao):
                     + '\n  '.join(diferencas))
 
 
+FINAIS_ABDOME = RAIZ / 'protocolo' / 'finais_abdome.yaml'
+CAMPOS_FINAL_ABDOME = (
+    'modalidade', 'modelo', 'entrada', 'estagio', 'norm', 'resolucao',
+    'grade', 'cca', 'mascara', 'protocolo', 'pos_can', 'dt_scale', 'pesos_sha256',
+)
+SPLITS_ABDOME = {
+    'MR': {'ajuste': list(range(10, 20)), 'validacao': list(range(5, 10)), 'suportes': list(range(5, 10)),
+           'teste': list(range(0, 5)), 'suportes_teste': list(range(0, 5))},
+    'CT': {'ajuste': list(range(15, 30)), 'validacao': list(range(7, 15)), 'suportes': list(range(7, 12)),
+           'teste': list(range(0, 7)), 'suportes_teste': list(range(2, 7))},
+}
+
+
+def _parse_razao_positiva(valor):
+    import math
+    if isinstance(valor, (int, float)):
+        v = float(valor)
+    else:
+        s = str(valor).strip()
+        num, den = s.split('/', 1) if '/' in s else (s, '1')
+        v = float(num) / float(den)
+    assert math.isfinite(v) and v > 0, f'dt_scale inválido: {valor!r}'
+    return v
+
+
+def finais_abdome():
+    """Configurações autorizadas a rodar no conjunto de teste abdominal (protocolo/finais_abdome.yaml)."""
+    import yaml
+    itens = yaml.safe_load(FINAIS_ABDOME.read_text(encoding='utf-8')) or []
+    return {item['nome']: item for item in itens}
+
+
+def item_final_abdome(final, git, itens=None):
+    """Exige código/protocolo limpos e item pré-registrado em protocolo/finais_abdome.yaml para o teste abdominal."""
+    if git['codigo_alterado'] or not git['commit']:
+        raise Trava('Há alterações sem commit em código, protocolo ou configs. '
+                    'O conjunto de teste abdominal só roda com tudo commitado.')
+    if not final:
+        raise Trava('O conjunto de teste abdominal exige --final NOME, um item de protocolo/finais_abdome.yaml.')
+    itens = finais_abdome() if itens is None else itens
+    if final not in itens:
+        raise Trava(f"'{final}' não está em protocolo/finais_abdome.yaml. "
+                    f"Itens: {', '.join(sorted(itens)) or 'nenhum'}.")
+    return itens[final]
+
+
+def conferir_final_abdome(item, descricao):
+    """Garante que todos os 13 campos da avaliação batem exatamente com protocolo/finais_abdome.yaml."""
+    diferencas = []
+    for c in CAMPOS_FINAL_ABDOME:
+        vi, vd = item.get(c), descricao.get(c)
+        if c == 'dt_scale':
+            ok = abs(_parse_razao_positiva(1.0 if vi is None else vi)
+                     - _parse_razao_positiva(1.0 if vd is None else vd)) <= 1e-9
+        elif c == 'pos_can':
+            ok = abs(float(vi or 0.0) - float(vd or 0.0)) <= 1e-9
+        else:
+            ok = (vi == vd)
+        if not ok:
+            diferencas.append(f'{c}: finais_abdome.yaml tem {vi!r}, a avaliação tem {vd!r}')
+    if diferencas:
+        raise Trava(f"A configuração abdominal difere do item '{item['nome']}' de finais_abdome.yaml:\n  "
+                    + '\n  '.join(diferencas))
+
+
 def diferencas_da_entrada(obtido, esperado=None):
     """Compara as estatísticas da imagem do suporte K1, como ela chega ao encoder, com as registradas.
 

@@ -1,32 +1,120 @@
-# Configurações autorizadas a rodar no conjunto de teste (T).
+# Configurações autorizadas a rodar nos 4 conjuntos de teste travados de pólipos
+# (TRAVADOS = ('T', 'T_clinicdb', 'T_colondb', 'T_etis'), 738 imagens de teste).
 #
-# Regra: a configuração é escolhida na validação (V), escrita aqui e commitada. Só depois ela roda
-# em T, com `python scripts/avaliar.py ... --conjunto T --final <nome>`. O avaliador recusa se o
-# item não existir, se houver alteração sem commit ou se a configuração avaliada for diferente
-# da que está escrita. A data do commit mostra que a escolha veio antes do resultado.
-#
-# Campos (todos conferidos): modelo, estagio, norm, resolucao, grade, cca, pesos_sha256.
-# No DINOv2, estagio e norm ficam nulos. Em modelo pré-treinado, pesos_sha256 fica nulo.
-# cca é true ou false e tem de ser escrito sempre.
-# O hash de um checkpoint sai de `sha256sum <arquivo>` ou do config.json de um run de avaliação.
-#
-# Exemplo:
-#   - nome: vmamba_tiny_final
-#     modelo: vmamba_tiny
-#     estagio: 2
-#     norm: sem_norm
-#     resolucao: 672
-#     grade: 32
-#     cca: false
-#     pesos_sha256: 0123abcd...
-#
-#   - nome: dinov2_l14_referencia
-#     modelo: dinov2_l14
-#     estagio: null
-#     norm: null
-#     resolucao: 672
-#     grade: 48
-#     cca: false
-#     pesos_sha256: null
+# Congeladas na validação V ANTES de qualquer leitura dos conjuntos de teste (protocolo/hipoteses_v1.md §3.H1 e §3.H3a):
+# - Resolução operacional R_op = 672 px, CCA = true (CCA=1), dt_scale = 1.0;
+# - Grade do ALP nos hierárquicos = 32x32 (gatilho 32->42 do Exp. 6 não disparou em V: +0,002, p=0,6215);
+# - Núcleo (6 itens: DINOv2-L/S congelados, VMamba-T congelado e VMamba-T EFT-SAM p=4000 nas 3 sementes 1234/2026/3037):
+#   avaliados nos 4 conjuntos travados em S00-S19 (H3a) e em T (Kvasir) com C00-C19 (Mudança de fonte do suporte);
+# - Confirmação cega em T (Kvasir, S00-S19): tríade H1 em s1234 vs s1234 (ConvNeXt-T p=2000 e3/ln_unitaria;
+#   Swin-T p=10000 e3/checkpoint) e Exp. 8 em agregação simétrica 3x3 (MambaOut-T p=7000 e3/ln_unitaria s1234/s2026/s3037).
 
-[]
+# --- 1. Núcleo de referência e H3a (4 conjuntos x S00-S19 + T x C00-C19) ---
+- nome: dinov2_l14_congelado
+  modelo: dinov2_l14
+  estagio: null
+  norm: null
+  resolucao: 672
+  grade: 48
+  cca: true
+  pesos_sha256: null
+
+- nome: dinov2_s14_congelado
+  modelo: dinov2_s14
+  estagio: null
+  norm: null
+  resolucao: 672
+  grade: 48
+  cca: true
+  pesos_sha256: null
+
+- nome: vmamba_tiny_congelado
+  modelo: vmamba_tiny
+  estagio: 2
+  norm: sem_norm
+  resolucao: 672
+  grade: 32
+  cca: true
+  pesos_sha256: null
+
+# eft_SAM_vs_SP256_1231_20261021T194500705194Z/treino_SAM/checkpoint_4000.pt (p=4000)
+- nome: vmamba_tiny_eft_sam_s1234
+  modelo: vmamba_tiny
+  estagio: 2
+  norm: sem_norm
+  resolucao: 672
+  grade: 32
+  cca: true
+  pesos_sha256: "11bca98aad7f3b15c8b2d7f64fd8d1e563b7e7ff506c377ef210ba399485eb8a"
+
+# runs/20261130_treino_vmamba_tiny_sam_s2026/checkpoint_4000.pt (p=4000)
+- nome: vmamba_tiny_eft_sam_s2026
+  modelo: vmamba_tiny
+  estagio: 2
+  norm: sem_norm
+  resolucao: 672
+  grade: 32
+  cca: true
+  pesos_sha256: "03a9f9ee0d66b03a90eaf8acb89efadb986559de9a6115bbe58506abcabc527a"
+
+# runs/20261130_treino_vmamba_tiny_sam_s3037/checkpoint_4000.pt (p=4000)
+- nome: vmamba_tiny_eft_sam_s3037
+  modelo: vmamba_tiny
+  estagio: 2
+  norm: sem_norm
+  resolucao: 672
+  grade: 32
+  cca: true
+  pesos_sha256: "f8dd159b996c745eab3bf9745a9acf0a199f02f063cad9a3808681ac1d24ed83"
+
+# --- 2. Confirmação cega da tríade H1 (s1234 vs s1234) apenas em T (Kvasir, S00-S19) ---
+# runs/step03_treino_convnext_tiny_sam_s1234/checkpoint_2000.pt (vencedor S00: p=2000, e3/ln_unitaria)
+- nome: convnext_tiny_eft_sam_s1234
+  modelo: convnext_tiny
+  estagio: 3
+  norm: ln_unitaria
+  resolucao: 672
+  grade: 32
+  cca: true
+  pesos_sha256: "aa1df197238b3824e07ac56f45afb8e6bb80a96f54a22ad9d7c51f7b40038875"
+
+# runs/step03_treino_swin_t_sam_s1234/checkpoint_10000.pt (vencedor S00: p=10000, e3/checkpoint)
+- nome: swin_t_eft_sam_s1234
+  modelo: swin_t
+  estagio: 3
+  norm: checkpoint
+  resolucao: 672
+  grade: 32
+  cca: true
+  pesos_sha256: "9b57b232baaf467a7c1f5bec364c174872f515a9229be5f1553d7e48161007dd"
+
+# --- 3. Confirmação cega do Exp. 8 (agregação simétrica 3x3) apenas em T (Kvasir, S00-S19) ---
+# runs/step03_treino_mambaout_tiny_sam_s1234/checkpoint_7000.pt (vencedor S00: p=7000, e3/ln_unitaria)
+- nome: mambaout_tiny_eft_sam_s1234
+  modelo: mambaout_tiny
+  estagio: 3
+  norm: ln_unitaria
+  resolucao: 672
+  grade: 32
+  cca: true
+  pesos_sha256: "a4c3cfe32f37849d7db2ca5a89af4fa15353ed0c3a75c46d7a09e807f8575158"
+
+# runs/step04b_treino_mambaout_tiny_sam_s2026/checkpoint_7000.pt (p=7000, e3/ln_unitaria)
+- nome: mambaout_tiny_eft_sam_s2026
+  modelo: mambaout_tiny
+  estagio: 3
+  norm: ln_unitaria
+  resolucao: 672
+  grade: 32
+  cca: true
+  pesos_sha256: "d90558be31988130c77b25af508e00041a28c1d9f8c2d9a3dccd9041ecfd85ac"
+
+# runs/step04b_treino_mambaout_tiny_sam_s3037/checkpoint_7000.pt (p=7000, e3/ln_unitaria)
+- nome: mambaout_tiny_eft_sam_s3037
+  modelo: mambaout_tiny
+  estagio: 3
+  norm: ln_unitaria
+  resolucao: 672
+  grade: 32
+  cca: true
+  pesos_sha256: "695134d8fb94a3ed3a8c3b097c4f867df61f2eab87447740c6f81a5f744b47c5"

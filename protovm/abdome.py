@@ -31,7 +31,7 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 
-from protovm import RAIZ
+from protovm import RAIZ, protocolo as _proto
 from protovm.eft_treino import estado_rng, instalar_alinhamento_seguro, restaurar_rng
 from protovm.encoder import construir_alp
 from protovm.util import (agora, ambiente, estado_do_codigo, fixar_numerica, git_commit, gravar_json,
@@ -49,12 +49,17 @@ ENTRADAS = ('zscore', 'imagenet', 'imagenet_fixo', 'zscore_corpo', 'imagenet_cor
 #         'imagenet_corpo' -> 'imagenet' com os percentis 0,5 e 99,5 só dos voxels dentro do corpo
 MODALIDADES = {
     'MR': {'pasta': 'CHAOST2/chaos_MR_T2_normalized', 'orgaos': {'rim_d': ('RK', 2), 'rim_e': ('LK', 3)},
-           'entrada': 'zscore', 'ajuste': list(range(10, 20)), 'validacao': list(range(5, 10)),
-           'suportes': list(range(5, 10)), 'passo_fatias': 1},
+           'entrada': 'zscore', **_proto.SPLITS_ABDOME['MR'], 'passo_fatias': 1},
     'CT': {'pasta': 'SABS/sabs_CT_normalized', 'orgaos': {'rim_d': ('KID_R', 2), 'rim_e': ('KID_l', 3)},
-           'entrada': 'imagenet', 'ajuste': list(range(15, 30)), 'validacao': list(range(7, 15)),
-           'suportes': list(range(7, 12)), 'passo_fatias': 3},
+           'entrada': 'imagenet', **_proto.SPLITS_ABDOME['CT'], 'passo_fatias': 3},
 }
+CONJUNTOS = ('validacao', 'teste')
+TRAVADOS = ('teste',)
+FINAIS_ABDOME = _proto.FINAIS_ABDOME
+CAMPOS_FINAL_ABDOME = _proto.CAMPOS_FINAL_ABDOME
+finais_abdome = _proto.finais_abdome
+item_final_abdome = _proto.item_final_abdome
+conferir_final_abdome = _proto.conferir_final_abdome
 AMG = {'points_per_side': 32, 'points_per_batch': 16, 'pred_iou_thresh': 0.88, 'stability_score_thresh': 0.95,
        'stability_score_offset': 1.0, 'box_nms_thresh': 0.7, 'crop_n_layers': 0, 'min_mask_region_area': 0,
        'output_mode': 'binary_mask'}  # os mesmos de pólipos (dados_SAM_EFT512, out/2026)
@@ -62,7 +67,7 @@ REGISTRO = RAIZ / 'resultados' / 'abdome.csv'
 COLUNAS = ['id', 'data', 'estado', 'modalidade', 'modelo', 'pesos', 'passo', 'pseudo', 'aug', 'lr', 'excluir',
            'entrada', 'aval_estagio', 'aval_norm', 'cca', 'suporte', 'n',
            'dice_alp_rim_d', 'dice_sam_rim_d', 'dice_alp_rim_e', 'dice_sam_rim_e', 'dice_alp', 'dice_sam',
-           'commit', 'origem', 'obs', 'mascara', 'protocolo', 'dice_vol_alp', 'dice_vol', 'variante']
+           'commit', 'origem', 'obs', 'mascara', 'protocolo', 'dice_vol_alp', 'dice_vol', 'variante', 'conjunto']
 # variante: o que difere do encoder padrão na avaliação (resolução, grade, pos_can, peso_e1); vazio = padrão.
 # dice_vol (SAM) e dice_vol_alp: Dice 3D por paciente (TP, FP e FN somados nas fatias avaliadas do órgão, como no
 # ALPNet), média entre pacientes e depois entre órgãos. dice_alp e dice_sam continuam 2D (por fatia).
@@ -507,15 +512,13 @@ def _dice_vol(somas):
 
 
 def avaliar(alp, sam, mod, entrada, metadados, fatias_max=8, suportes=None, rotulo='', registrar=True,
-            protocolo='e12', cache_suporte=True, limite=None):
-    """Avalia um modelo em todos os suportes da validação de `mod`. sam = construir_protosam(alp, cca).
-
-    O ALP roda uma vez por fatia: a máscara do ALP é lida da mesma execução que alimenta o SAM (gancho no
-    forward). cache_suporte=False volta a codificar o suporte junto com cada query.
-    limite: ensaio com as N primeiras fatias de cada (suporte, rim, paciente); nunca entra no registro."""
+            protocolo='e12', cache_suporte=True, limite=None, conjunto='validacao', final=None):
+    """Avalia um modelo na validação ou no teste travado (`conjunto='teste'`, exigindo `--final`)."""
     assert protocolo in PROTOCOLOS
+    assert conjunto in CONJUNTOS, f'Conjunto abdominal desconhecido: {conjunto}'
     oficial = protocolo == 'oficial'
     git_inicio = git_commit()
+    item = item_final_abdome(final, git_inicio) if conjunto in TRAVADOS else None
     fixar_numerica()
     semear(42)
     cfg = MODALIDADES[mod]
@@ -523,12 +526,33 @@ def avaliar(alp, sam, mod, entrada, metadados, fatias_max=8, suportes=None, rotu
     cca = int(protosam.cfg_sam['use_cca'])
     mascara = protosam.cfg_sam.get('mascara', 'indice0')
     assert not oficial or cca == 1, "O protocolo 'oficial' exige a CCA ligada."
-    pasta = RAIZ / 'runs' / f'{agora()}_abd_{mod}_{rotulo}'
+    if item is not None:
+        desc_efetiva = {
+            'modalidade': mod,
+            'modelo': alp.descricao['modelo'],
+            'entrada': entrada,
+            'estagio': alp.descricao.get('estagio'),
+            'norm': alp.descricao.get('norm'),
+            'resolucao': alp.descricao['resolucao'],
+            'grade': alp.descricao['grade'],
+            'cca': bool(cca),
+            'mascara': mascara,
+            'protocolo': protocolo,
+            'pos_can': float(alp.descricao.get('pos_can', 0.0)),
+            'dt_scale': float(alp.descricao.get('dt_scale', 1.0)),
+            'pesos_sha256': alp.descricao.get('pesos_sha256'),
+        }
+        conferir_final_abdome(item, desc_efetiva)
+        sups_permitidos = set(cfg['suportes_teste'])
+        if suportes is not None and not (set(suportes) <= sups_permitidos):
+            raise _proto.Trava(f'Suportes fora de {sorted(sups_permitidos)} não são permitidos no teste de {mod}: {suportes}')
+    tag_cj = '_teste' if conjunto == 'teste' else ''
+    pasta = RAIZ / 'runs' / f'{agora()}_abd_{mod}{tag_cj}_{rotulo}'
     pasta.mkdir(parents=True, exist_ok=False)
-    gravar_json(pasta / 'config.json', {'modalidade': mod, 'entrada': entrada, 'alp': alp.descricao, 'cca': cca,
-                                        'mascara': mascara, 'protocolo': protocolo,
-                                        'fatias_max': None if oficial else fatias_max, 'metadados': metadados, 'git': git_inicio,
-                                        'ambiente': ambiente()})
+    gravar_json(pasta / 'config.json', {'conjunto': conjunto, 'final': final, 'modalidade': mod, 'entrada': entrada,
+                                        'alp': alp.descricao, 'cca': cca, 'mascara': mascara, 'protocolo': protocolo,
+                                        'fatias_max': None if oficial else fatias_max, 'metadados': metadados,
+                                        'git': git_inicio, 'ambiente': ambiente()})
     print('AVALIAÇÃO:', pasta, flush=True)
     fatias = []
     captura = {}
@@ -537,7 +561,7 @@ def avaliar(alp, sam, mod, entrada, metadados, fatias_max=8, suportes=None, rotu
     desfazer_cache = _instalar_cache_suporte(alp) if cache_suporte else (lambda: None)
     try:
         _avaliar(alp, protosam, mod, entrada, metadados, fatias_max, suportes, registrar and not limite, protocolo,
-                 oficial, cfg, cca, mascara, pasta, git_inicio, fatias, captura, limite)
+                 oficial, cfg, cca, mascara, pasta, git_inicio, fatias, captura, limite, conjunto=conjunto)
     finally:
         gancho.remove()
         desfazer_cache()
@@ -549,12 +573,14 @@ def avaliar(alp, sam, mod, entrada, metadados, fatias_max=8, suportes=None, rotu
 
 
 def _avaliar(alp, protosam, mod, entrada, metadados, fatias_max, suportes, registrar, protocolo, oficial,
-             cfg, cca, mascara, pasta, git_inicio, fatias, captura, limite=None):
+             cfg, cca, mascara, pasta, git_inicio, fatias, captura, limite=None, conjunto='validacao'):
     from models.ProtoSAM import ALPNetInput
     lado = alp.descricao['resolucao']
     com_posicao = bool(alp.descricao.get('pos_can'))
+    suportes_padrao = cfg['suportes_teste'] if conjunto == 'teste' else cfg['suportes']
+    pacientes_alvo = cfg['teste'] if conjunto == 'teste' else cfg['validacao']
     with torch.no_grad(), torch.autocast('cuda', enabled=False):
-        for sup in (suportes or cfg['suportes']):
+        for sup in (suportes or suportes_padrao):
             medias, vols = {}, {}
             n = 0
             for orgao, (_, classe) in cfg['orgaos'].items():
@@ -564,7 +590,7 @@ def _avaliar(alp, protosam, mod, entrada, metadados, fatias_max, suportes, regis
                             _mascara_672(volume(mod, sup)['rotulo'][z] == classe, lado)) for z in set(z_sups)}
                 assert all(m.sum() > 0 for _, m in sups.values())
                 por_paciente, todas, vol_pac = [], [], []
-                for pid in cfg['validacao']:
+                for pid in pacientes_alvo:
                     if pid == sup:
                         continue
                     zq = fatias_com(mod, orgao, pid)
@@ -627,22 +653,18 @@ def _avaliar(alp, protosam, mod, entrada, metadados, fatias_max, suportes, regis
                             'dice_alp': f'{alp_m:.6f}', 'dice_sam': f'{sam_m:.6f}',
                             'dice_vol_alp': f'{vol_alp:.6f}', 'dice_vol': f'{vol_sam:.6f}',
                             'commit': (git_inicio['commit'] or '')[:10],
-                            'origem': str(pasta.relative_to(RAIZ).as_posix()), **metadados})
+                            'origem': str(pasta.relative_to(RAIZ).as_posix()),
+                            'conjunto': conjunto, **metadados})
 
 
 def resumo():
-    """Média e desvio entre suportes de cada configuração e diferença pareada de dice_sam.
-
-    Linha ajustada: contra o mesmo modelo pré-treinado lido do mesmo jeito (modalidade, entrada, estágio, norm,
-    CCA, máscara, protocolo e variante). Linha pré-treinada fora do padrão (outra entrada, outro estágio ou
-    variante): contra a referência do Exp. 12c (entrada padrão da modalidade; VMamba na penúltima camada,
-    sem_norm, sem variante)."""
+    """Média e desvio entre suportes de cada configuração (separando validacao e teste) e diferença pareada."""
     with REGISTRO.open(encoding='utf-8', newline='') as f:
         linhas = [dict(l, mascara=l.get('mascara') or 'indice0', protocolo=l.get('protocolo') or 'e12',
-                       variante=l.get('variante') or '')
+                       variante=l.get('variante') or '', conjunto=l.get('conjunto') or 'validacao')
                   for l in csv.DictReader(f) if l['estado'] == 'novo']
-    leitura = ['modalidade', 'modelo', 'entrada', 'aval_estagio', 'aval_norm', 'cca', 'mascara', 'protocolo',
-               'variante']
+    leitura = ['conjunto', 'modalidade', 'modelo', 'entrada', 'aval_estagio', 'aval_norm', 'cca', 'mascara',
+               'protocolo', 'variante']
     treino = ['pseudo', 'aug', 'lr', 'excluir', 'pesos', 'passo']
     grupos = {}
     for l in linhas:
@@ -665,7 +687,8 @@ def resumo():
         comuns = [s for s in g if s in base]
         dif = [float(g[s]['dice_sam']) - float(base[s]['dice_sam']) for s in comuns]
         dif_alp = [float(g[s]['dice_alp']) - float(base[s]['dice_alp']) for s in comuns]
-        nome = (f"{d['modalidade']} {d['modelo']} {d['entrada']} e{d['aval_estagio'] or '-'} cca{d['cca']} "
+        pref_cj = f"[{d['conjunto']}] " if d['conjunto'] != 'validacao' else ''
+        nome = (f"{pref_cj}{d['modalidade']} {d['modelo']} {d['entrada']} e{d['aval_estagio'] or '-'} cca{d['cca']} "
                 f"{d['mascara']} {d['protocolo']}{' ' + d['variante'] if d['variante'] else ''} | "
                 + ('pré-treinado' if d['pesos'] == 'pre_treinado'
                    else f"{d['pesos'].split('_abdtreino_')[-1]} passo {d['passo']}"))

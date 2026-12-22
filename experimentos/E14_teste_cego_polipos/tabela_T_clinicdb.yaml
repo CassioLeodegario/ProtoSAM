@@ -1,0 +1,18 @@
+titulo: "Exp. 14 — Conjunto de teste T_clinicdb (CVC-ClinicDB, 62 imgs, S00-S19): Núcleo DINOv2-L/S e VMamba-T congelado vs. EFT-SAM 3 sementes (672 px, CCA=1)"
+conjunto: T_clinicdb
+cca: 1
+metricas: [dice_alp, dice_sam]
+referencia: "DINOv2-L congelado (grade 48x48)"
+linhas:
+  - nome: "DINOv2-L congelado (grade 48x48)"
+    filtro: {modelo: dinov2_l14, pesos: pre_treinado, aval_resolucao: 672, grade: 48, obs: STEP06_T_clinicdb_S}
+  - nome: "DINOv2-S congelado (grade 48x48)"
+    filtro: {modelo: dinov2_s14, pesos: pre_treinado, aval_resolucao: 672, grade: 48, obs: STEP06_T_clinicdb_S}
+  - nome: "VMamba-T congelado (e2/sem_norm, grade 32x32)"
+    filtro: {modelo: vmamba_tiny, pesos: pre_treinado, aval_estagio: 2, aval_norm: sem_norm, aval_resolucao: 672, grade: 32, obs: STEP06_T_clinicdb_S}
+  - nome: "VMamba-T EFT-SAM s1234 (p=4000, e2/sem_norm)"
+    filtro: {modelo: vmamba_tiny, pesos: "eft:eft_SAM_vs_SP256_1231_20261021T194500705194Z/treino_SAM", passo: 4000, aval_estagio: 2, aval_norm: sem_norm, aval_resolucao: 672, grade: 32, obs: STEP06_T_clinicdb_S}
+  - nome: "VMamba-T EFT-SAM s2026 (p=4000, e2/sem_norm)"
+    filtro: {modelo: vmamba_tiny, pesos: "eft:20261130_treino_vmamba_tiny_sam_s2026", passo: 4000, aval_estagio: 2, aval_norm: sem_norm, aval_resolucao: 672, grade: 32, obs: STEP06_T_clinicdb_S}
+  - nome: "VMamba-T EFT-SAM s3037 (p=4000, e2/sem_norm)"
+    filtro: {modelo: vmamba_tiny, pesos: "eft:20261130_treino_vmamba_tiny_sam_s3037", passo: 4000, aval_estagio: 2, aval_norm: sem_norm, aval_resolucao: 672, grade: 32, obs: STEP06_T_clinicdb_S}

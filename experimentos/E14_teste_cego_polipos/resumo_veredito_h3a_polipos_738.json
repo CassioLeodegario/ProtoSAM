@@ -1,0 +1,420 @@
+{
+  "experimento": "E14_teste_cego_polipos_H3a_completo_738",
+  "gerado_em": {
+    "utc": "2026-12-24T21:34:29.076409+00:00",
+    "brt": "2026-12-24T18:34:29.076409-03:00"
+  },
+  "veredito_oficial_H3a": {
+    "veredito": "REJEITADA",
+    "metrica_primaria": "dice_sam (Ganho de adaptacao EFT pareado em S00-S19 sobre a media das 3 sementes do VMamba-T)",
+    "condicao_1_G_in_corroborada": true,
+    "condicao_2_Q_queda_ood_corroborada": false,
+    "G_in_dice_sam": {
+      "delta_media": 0.106632,
+      "delta_mediana": 0.094394,
+      "ic95_bootstrap": [
+        0.070473,
+        0.142117
+      ],
+      "wilcoxon_p": 3.6e-05,
+      "vitorias_positivos": "17/20",
+      "cumpre_regra_tripla_positiva_003": true,
+      "media_acima_limiar_nao_inferioridade_menos003": true
+    },
+    "G_ood_dice_sam": {
+      "delta_media": 0.086236,
+      "delta_mediana": 0.073208,
+      "ic95_bootstrap": [
+        0.058324,
+        0.115126
+      ],
+      "wilcoxon_p": 1e-05,
+      "vitorias_positivos": "19/20",
+      "cumpre_regra_tripla_positiva_003": true,
+      "media_acima_limiar_nao_inferioridade_menos003": true
+    },
+    "Q_queda_fora_dominio_dice_sam": {
+      "delta_media": 0.020395,
+      "delta_mediana": 0.011691,
+      "ic95_bootstrap": [
+        -0.005736,
+        0.046935
+      ],
+      "wilcoxon_p": 0.216167,
+      "vitorias_positivos": "13/20",
+      "cumpre_regra_tripla_positiva_003": false,
+      "media_acima_limiar_nao_inferioridade_menos003": true
+    },
+    "por_conjunto_dice_sam": {
+      "T_kvasir_100": {
+        "delta_media": 0.094478,
+        "delta_mediana": 0.079411,
+        "ic95_bootstrap": [
+          0.058642,
+          0.132182
+        ],
+        "wilcoxon_p": 2.7e-05,
+        "vitorias_positivos": "18/20",
+        "cumpre_regra_tripla_positiva_003": true,
+        "media_acima_limiar_nao_inferioridade_menos003": true
+      },
+      "T_clinicdb_62": {
+        "delta_media": 0.118785,
+        "delta_mediana": 0.114026,
+        "ic95_bootstrap": [
+          0.078452,
+          0.157883
+        ],
+        "wilcoxon_p": 4.8e-05,
+        "vitorias_positivos": "17/20",
+        "cumpre_regra_tripla_positiva_003": true,
+        "media_acima_limiar_nao_inferioridade_menos003": true
+      },
+      "T_colondb_380": {
+        "delta_media": 0.071904,
+        "delta_mediana": 0.078622,
+        "ic95_bootstrap": [
+          0.045506,
+          0.098305
+        ],
+        "wilcoxon_p": 4.8e-05,
+        "vitorias_positivos": "19/20",
+        "cumpre_regra_tripla_positiva_003": true,
+        "media_acima_limiar_nao_inferioridade_menos003": true
+      },
+      "T_etis_196": {
+        "delta_media": 0.100569,
+        "delta_mediana": 0.066304,
+        "ic95_bootstrap": [
+          0.060799,
+          0.14393
+        ],
+        "wilcoxon_p": 2.7e-05,
+        "vitorias_positivos": "18/20",
+        "cumpre_regra_tripla_positiva_003": true,
+        "media_acima_limiar_nao_inferioridade_menos003": true
+      }
+    }
+  },
+  "paralelo_dice_alp": {
+    "G_in_dice_alp": {
+      "delta_media": 0.106146,
+      "delta_mediana": 0.105667,
+      "ic95_bootstrap": [
+        0.079846,
+        0.132913
+      ],
+      "wilcoxon_p": 2e-06,
+      "vitorias_positivos": "20/20",
+      "cumpre_regra_tripla_positiva_003": true,
+      "media_acima_limiar_nao_inferioridade_menos003": true
+    },
+    "G_ood_dice_alp": {
+      "delta_media": 0.098329,
+      "delta_mediana": 0.101571,
+      "ic95_bootstrap": [
+        0.075095,
+        0.122178
+      ],
+      "wilcoxon_p": 4e-06,
+      "vitorias_positivos": "19/20",
+      "cumpre_regra_tripla_positiva_003": true,
+      "media_acima_limiar_nao_inferioridade_menos003": true
+    },
+    "Q_queda_fora_dominio_dice_alp": {
+      "delta_media": 0.007818,
+      "delta_mediana": 0.009323,
+      "ic95_bootstrap": [
+        -0.004067,
+        0.019646
+      ],
+      "wilcoxon_p": 0.230513,
+      "vitorias_positivos": "12/20",
+      "cumpre_regra_tripla_positiva_003": false,
+      "media_acima_limiar_nao_inferioridade_menos003": true
+    },
+    "por_conjunto_dice_alp": {
+      "T_kvasir_100": {
+        "delta_media": 0.101522,
+        "delta_mediana": 0.096537,
+        "ic95_bootstrap": [
+          0.077363,
+          0.124744
+        ],
+        "wilcoxon_p": 2e-06,
+        "vitorias_positivos": "20/20",
+        "cumpre_regra_tripla_positiva_003": true,
+        "media_acima_limiar_nao_inferioridade_menos003": true
+      },
+      "T_clinicdb_62": {
+        "delta_media": 0.110771,
+        "delta_mediana": 0.112426,
+        "ic95_bootstrap": [
+          0.080926,
+          0.141583
+        ],
+        "wilcoxon_p": 2e-06,
+        "vitorias_positivos": "20/20",
+        "cumpre_regra_tripla_positiva_003": true,
+        "media_acima_limiar_nao_inferioridade_menos003": true
+      },
+      "T_colondb_380": {
+        "delta_media": 0.08903,
+        "delta_mediana": 0.081496,
+        "ic95_bootstrap": [
+          0.070926,
+          0.106753
+        ],
+        "wilcoxon_p": 4e-06,
+        "vitorias_positivos": "19/20",
+        "cumpre_regra_tripla_positiva_003": true,
+        "media_acima_limiar_nao_inferioridade_menos003": true
+      },
+      "T_etis_196": {
+        "delta_media": 0.107628,
+        "delta_mediana": 0.08933,
+        "ic95_bootstrap": [
+          0.076266,
+          0.14135
+        ],
+        "wilcoxon_p": 6e-06,
+        "vitorias_positivos": "19/20",
+        "cumpre_regra_tripla_positiva_003": true,
+        "media_acima_limiar_nao_inferioridade_menos003": true
+      }
+    }
+  },
+  "vmamba_eft_variabilidade_entre_sementes_dice_sam": {
+    "T": {
+      "por_semente_s1234_s2026_s3037": [
+        0.667403,
+        0.649312,
+        0.642927
+      ],
+      "media_entre_sementes": 0.653214,
+      "dp_entre_sementes": 0.012696
+    },
+    "T_clinicdb": {
+      "por_semente_s1234_s2026_s3037": [
+        0.56543,
+        0.536007,
+        0.546848
+      ],
+      "media_entre_sementes": 0.549428,
+      "dp_entre_sementes": 0.01488
+    },
+    "T_colondb": {
+      "por_semente_s1234_s2026_s3037": [
+        0.445697,
+        0.402836,
+        0.408625
+      ],
+      "media_entre_sementes": 0.419053,
+      "dp_entre_sementes": 0.023256
+    },
+    "T_etis": {
+      "por_semente_s1234_s2026_s3037": [
+        0.398181,
+        0.368767,
+        0.369833
+      ],
+      "media_entre_sementes": 0.378927,
+      "dp_entre_sementes": 0.016683
+    }
+  },
+  "micro_media_ponderada_738_imagens": {
+    "dice_sam": {
+      "dinov2_l14_congelado": {
+        "media": 0.5102938951219512,
+        "desvio": 0.17540490657528615,
+        "n": 20
+      },
+      "dinov2_s14_congelado": {
+        "media": 0.4299921401084011,
+        "desvio": 0.15966838839235126,
+        "n": 20
+      },
+      "vmamba_tiny_congelado": {
+        "media": 0.36456409756097563,
+        "desvio": 0.11316954250949655,
+        "n": 20
+      },
+      "vmamba_tiny_eft_s1234": {
+        "media": 0.47317815650406503,
+        "desvio": 0.13402947075845764,
+        "n": 20
+      },
+      "vmamba_tiny_eft_s2026": {
+        "media": 0.43837332032520326,
+        "desvio": 0.13207413378776256,
+        "n": 20
+      },
+      "vmamba_tiny_eft_s3037": {
+        "media": 0.44168316558265586,
+        "desvio": 0.13256892696977446,
+        "n": 20
+      },
+      "vmamba_tiny_eft_media_3sem": {
+        "media": 0.45107821413730803,
+        "desvio": 0.13210694603649084,
+        "n": 20
+      },
+      "ganho_eft_micro738_vs_congelado": {
+        "delta_media": 0.086514,
+        "delta_mediana": 0.08665,
+        "ic95_bootstrap": [
+          0.060591,
+          0.113226
+        ],
+        "wilcoxon_p": 6e-06,
+        "vitorias_positivos": "19/20",
+        "cumpre_regra_tripla_positiva_003": true,
+        "media_acima_limiar_nao_inferioridade_menos003": true
+      },
+      "vmamba_eft_3sem_menos_dinov2_l_micro738": {
+        "delta_media": -0.059216,
+        "delta_mediana": -0.072432,
+        "ic95_bootstrap": [
+          -0.105465,
+          -0.013487
+        ],
+        "wilcoxon_p": 0.036234,
+        "vitorias_positivos": "5/20",
+        "cumpre_regra_tripla_positiva_003": false,
+        "media_acima_limiar_nao_inferioridade_menos003": false
+      },
+      "vmamba_eft_3sem_menos_dinov2_s_micro738": {
+        "delta_media": 0.021086,
+        "delta_mediana": 0.013293,
+        "ic95_bootstrap": [
+          -0.017875,
+          0.060147
+        ],
+        "wilcoxon_p": 0.34881,
+        "vitorias_positivos": "12/20",
+        "cumpre_regra_tripla_positiva_003": false,
+        "media_acima_limiar_nao_inferioridade_menos003": true
+      }
+    },
+    "dice_alp": {
+      "dinov2_l14_congelado": {
+        "media": 0.43145539119241194,
+        "desvio": 0.12204543161264544,
+        "n": 20
+      },
+      "dinov2_s14_congelado": {
+        "media": 0.3824514945799458,
+        "desvio": 0.1086345050430734,
+        "n": 20
+      },
+      "vmamba_tiny_congelado": {
+        "media": 0.294654535501355,
+        "desvio": 0.06723462428359145,
+        "n": 20
+      },
+      "vmamba_tiny_eft_s1234": {
+        "media": 0.41040799336043365,
+        "desvio": 0.10034647557259486,
+        "n": 20
+      },
+      "vmamba_tiny_eft_s2026": {
+        "media": 0.3798495238482385,
+        "desvio": 0.09623571334052,
+        "n": 20
+      },
+      "vmamba_tiny_eft_s3037": {
+        "media": 0.38617066517615173,
+        "desvio": 0.09829180064232355,
+        "n": 20
+      },
+      "vmamba_tiny_eft_media_3sem": {
+        "media": 0.39214272746160794,
+        "desvio": 0.09775497212874892,
+        "n": 20
+      },
+      "ganho_eft_micro738_vs_congelado": {
+        "delta_media": 0.097488,
+        "delta_mediana": 0.097582,
+        "ic95_bootstrap": [
+          0.075685,
+          0.11923
+        ],
+        "wilcoxon_p": 4e-06,
+        "vitorias_positivos": "19/20",
+        "cumpre_regra_tripla_positiva_003": true,
+        "media_acima_limiar_nao_inferioridade_menos003": true
+      },
+      "vmamba_eft_3sem_menos_dinov2_l_micro738": {
+        "delta_media": -0.039313,
+        "delta_mediana": -0.041444,
+        "ic95_bootstrap": [
+          -0.071171,
+          -0.008685
+        ],
+        "wilcoxon_p": 0.029575,
+        "vitorias_positivos": "5/20",
+        "cumpre_regra_tripla_positiva_003": false,
+        "media_acima_limiar_nao_inferioridade_menos003": false
+      },
+      "vmamba_eft_3sem_menos_dinov2_s_micro738": {
+        "delta_media": 0.009691,
+        "delta_mediana": -0.003258,
+        "ic95_bootstrap": [
+          -0.019682,
+          0.040726
+        ],
+        "wilcoxon_p": 0.595819,
+        "vitorias_positivos": "10/20",
+        "cumpre_regra_tripla_positiva_003": false,
+        "media_acima_limiar_nao_inferioridade_menos003": true
+      }
+    }
+  },
+  "subtabela_S00_isolado_Tabela4_ProtoSAM_dice_sam": {
+    "T": {
+      "dinov2_l14_congelado": 0.80204,
+      "dinov2_s14_congelado": 0.768282,
+      "vmamba_tiny_congelado": 0.518551,
+      "vmamba_tiny_eft_s1234": 0.7403,
+      "vmamba_tiny_eft_s2026": 0.735186,
+      "vmamba_tiny_eft_s3037": 0.716128,
+      "vmamba_tiny_eft_media_3sem": 0.730538
+    },
+    "T_clinicdb": {
+      "dinov2_l14_congelado": 0.695629,
+      "dinov2_s14_congelado": 0.617857,
+      "vmamba_tiny_congelado": 0.385722,
+      "vmamba_tiny_eft_s1234": 0.678198,
+      "vmamba_tiny_eft_s2026": 0.686156,
+      "vmamba_tiny_eft_s3037": 0.707682,
+      "vmamba_tiny_eft_media_3sem": 0.690679
+    },
+    "T_colondb": {
+      "dinov2_l14_congelado": 0.679213,
+      "dinov2_s14_congelado": 0.545528,
+      "vmamba_tiny_congelado": 0.434782,
+      "vmamba_tiny_eft_s1234": 0.585669,
+      "vmamba_tiny_eft_s2026": 0.558409,
+      "vmamba_tiny_eft_s3037": 0.518882,
+      "vmamba_tiny_eft_media_3sem": 0.55432
+    },
+    "T_etis": {
+      "dinov2_l14_congelado": 0.651961,
+      "dinov2_s14_congelado": 0.391196,
+      "vmamba_tiny_congelado": 0.275938,
+      "vmamba_tiny_eft_s1234": 0.562455,
+      "vmamba_tiny_eft_s2026": 0.564098,
+      "vmamba_tiny_eft_s3037": 0.529289,
+      "vmamba_tiny_eft_media_3sem": 0.551947
+    },
+    "Todos_738_micro": {
+      "dinov2_l14_congelado": 0.689998,
+      "dinov2_s14_congelado": 0.5408,
+      "vmamba_tiny_congelado": 0.399825,
+      "vmamba_tiny_eft_s1234": 0.60823,
+      "vmamba_tiny_eft_s2026": 0.594606,
+      "vmamba_tiny_eft_s3037": 0.564234,
+      "vmamba_tiny_eft_media_3sem": 0.589023
+    }
+  }
+}
